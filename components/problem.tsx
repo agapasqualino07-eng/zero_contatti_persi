@@ -31,7 +31,7 @@ export function Problem() {
         ))}
       </ul>
       <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted">
-        Sono dati di terzi, alcuni di fornitori di software e di mercati diversi dal tuo. Per questo parto dall&apos;audit: misuro i tuoi numeri invece di prestarti quelli degli altri.
+        Sono dati di terzi, alcuni di fornitori di software e di mercati diversi dal tuo. Per questo si parte dall&apos;audit: si misurano i tuoi numeri, invece di prestarti quelli degli altri.
       </p>
     </Section>
   );

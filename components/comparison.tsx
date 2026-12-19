@@ -1,11 +1,11 @@
 import { Section, SectionHeading } from "./section";
 
 const rows = [
-  { k: "Configurazione", a: "La fai e la aggiorni tu", b: "La faccio io in 7 giorni, a te servono 30 minuti" },
-  { k: "Conoscenza del settore", a: "Istruzioni generiche, uguali per ogni attività", b: "Lavoro sul tuo listino: prezzi e disponibilità solo da lì" },
+  { k: "Configurazione", a: "La fai e la aggiorni tu", b: "La facciamo noi in 7 giorni, a te servono 30 minuti" },
+  { k: "Conoscenza del settore", a: "Istruzioni generiche, uguali per ogni attività", b: "Lavora sul tuo listino: prezzi e disponibilità solo da lì" },
   { k: "Prova prima di pagare", a: "Di solito una prova gratuita di qualche settimana", b: "Audit di 14 giorni con il report dei tuoi contatti persi" },
   { k: "Garanzia", a: "Di solito nessuna sul risultato", b: "Garanzie scritte su copertura dei contatti, attivazione, esclusiva di zona e, dopo l'audit, appuntamenti" },
-  { k: "Assistenza", a: "Ticket o chat", b: "A Catania, di persona: rispondo io" },
+  { k: "Assistenza", a: "Ticket o chat", b: "A Catania, di persona" },
 ];
 
 export function Comparison() {

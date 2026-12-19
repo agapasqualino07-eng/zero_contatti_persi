@@ -3,17 +3,17 @@ import { Icon, type IconName } from "./icons";
 import { offer } from "@/lib/site-config";
 
 const phases = [
-  { n: "1", title: `Audit di ${offer.auditDays} giorni`, text: "Registro i contatti che arrivano da telefono e WhatsApp, senza rispondere al posto tuo. Prima firmiamo un'autorizzazione." },
-  { n: "2", title: "Report in sede", text: "Ti porto i numeri di persona: quanti contatti, a che ora, quanti senza risposta, tradotti in auto e in euro. Se sono bassi, ci stringiamo la mano." },
-  { n: "3", title: `Attivazione in ${offer.activationDays} giorni`, text: `Se decidi di partire, configuro tutto io sul tuo Excel del parco auto. A te servono circa ${offer.ownerMinutes} minuti.` },
+  { n: "1", title: `Audit di ${offer.auditDays} giorni`, text: "Si registrano i contatti che arrivano al tuo telefono e su WhatsApp, senza rispondere al posto tuo. Prima firmi un'autorizzazione." },
+  { n: "2", title: "Report in sede", text: "Ricevi i numeri di persona: quanti contatti, a che ora, quanti senza risposta, tradotti in auto e in euro. Se sono bassi, ci stringiamo la mano." },
+  { n: "3", title: `Attivazione in ${offer.activationDays} giorni`, text: `Se decidi di partire, si configura tutto sul tuo Excel del parco auto. A te servono circa ${offer.ownerMinutes} minuti.` },
 ];
 
 const steps: { time: string; icon: IconName; title: string; text: string; miss?: boolean }[] = [
-  { time: "21:04", icon: "phoneMissed", miss: true, title: "Il cliente chiama e nessuno risponde", text: "Sente un messaggio: se preme 1, gli scrivo subito su WhatsApp." },
-  { time: "21:05", icon: "message", title: "Gli scrivo su WhatsApp", text: "Mi presento come assistente AI della concessionaria e chiedo per quale auto ha chiamato." },
-  { time: "21:07", icon: "user", title: "Due domande, una alla volta", text: "Chiedo della permuta e del finanziamento. Se un dato manca nel listino, lo dico e passo il cliente al tuo venditore." },
-  { time: "21:09", icon: "calendar", title: "Fisso la visita", text: "Propongo due orari e inserisco l'appuntamento nell'agenda del tuo venditore. Il giorno prima mando il promemoria." },
-  { time: "21:09", icon: "hand", title: "Avviso il tuo venditore", text: "Gli mando nome, telefono, auto, permuta, finanziamento e orario. Con un tap prende la chat e io mi fermo." },
+  { time: "21:04", icon: "phoneMissed", miss: true, title: "Il cliente chiama e nessuno risponde", text: "Sente un messaggio: se preme 1, riceve subito un WhatsApp." },
+  { time: "21:05", icon: "message", title: "Arriva il WhatsApp", text: "L'assistente si presenta come AI della concessionaria e chiede per quale auto ha chiamato." },
+  { time: "21:07", icon: "user", title: "Due domande, una alla volta", text: "Permuta e finanziamento. Se un dato manca nel tuo listino, lo dice e passa il cliente al tuo venditore." },
+  { time: "21:09", icon: "calendar", title: "La visita è fissata", text: "Propone due orari e inserisce l'appuntamento nell'agenda del tuo venditore. Il giorno prima parte il promemoria." },
+  { time: "21:09", icon: "hand", title: "Il tuo venditore riceve il riepilogo", text: "Nome, telefono, auto, permuta, finanziamento e orario. Con un tap prende la chat e l'assistente tace." },
 ];
 
 export function Flow() {
@@ -31,7 +31,7 @@ export function Flow() {
       </ol>
 
       <h3 className="mt-24 max-w-3xl font-display text-3xl leading-tight tracking-tight text-balance sm:text-4xl">
-        Cosa faccio quando un cliente chiama alle 21:04 di domenica
+        Cosa succede quando un tuo cliente chiama alle 21:04 di domenica
       </h3>
       <ol className="mt-10 space-y-6">
         {steps.map((s, i) => (
@@ -48,7 +48,7 @@ export function Flow() {
         ))}
       </ol>
       <p className="mt-10 max-w-2xl rounded-2xl bg-paper p-5 text-sm leading-relaxed text-muted">
-        Se il cliente non preme 1, non parte nessun messaggio e il tuo venditore riceve l&apos;avviso &quot;chiamata persa da +39…&quot; per richiamare. Scrivo per primo solo a chi ha chiamato o scritto.
+        Se il cliente non preme 1, non parte nessun messaggio e il tuo venditore riceve l&apos;avviso &quot;chiamata persa da +39…&quot; per richiamare. Il primo messaggio parte solo a chi ha chiamato o scritto.
       </p>
     </Section>
   );

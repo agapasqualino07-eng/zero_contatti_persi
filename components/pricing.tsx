@@ -36,20 +36,20 @@ export function Pricing() {
             <div className="flex items-baseline justify-between gap-4 py-4">
               <dt>
                 <p className="font-semibold">Excel del parco auto</p>
-                <p className="text-sm text-muted">Già configurato: te lo regalo appena mi chiedi l&apos;audit</p>
+                <p className="text-sm text-muted">Già configurato: lo ricevi appena chiedi l&apos;audit</p>
               </dt>
               <dd className="font-display text-3xl text-ok">in regalo</dd>
             </div>
             <div className="flex items-baseline justify-between gap-4 py-4">
               <dt>
                 <p className="font-semibold">Audit di {offer.auditDays} giorni</p>
-                <p className="text-sm text-muted">Ti porto il report in sede</p>
+                <p className="text-sm text-muted">Report finale in sede</p>
               </dt>
               <dd className="font-display text-3xl text-ok">0 €</dd>
             </div>
           </dl>
           <p className="mt-3 text-sm text-muted">
-            Valgono se mi chiedi l&apos;audit entro il {offer.promoDeadline}, anche se firmi dopo quella data. Dal 1° febbraio il setup torna a {formatEuro(offer.setupPrice)}.
+            Valgono se chiedi l&apos;audit entro il {offer.promoDeadline}, anche se firmi dopo quella data. Dal 1° febbraio il setup torna a {formatEuro(offer.setupPrice)}.
           </p>
           <div className="mt-8"><CtaLink className="w-full sm:w-auto" /></div>
         </div>
@@ -66,7 +66,7 @@ export function Pricing() {
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-amber">Pagamento annuale anticipato</p>
             <p className="mt-4 font-display text-4xl text-paper">{formatEuro(offer.annualPrice)}</p>
             <p className="mt-2 text-paper/70">per 12 mesi, invece di {formatEuro(offer.annualListPrice)}. Risparmi {formatEuro(offer.annualListPrice - offer.annualPrice)}. Scegli dopo l&apos;audit, in alternativa al canone mensile.</p>
-            <p className="mt-5 border-t border-white/15 pt-4 text-sm text-paper/60">Esclusiva di zona: una concessionaria per comune, nelle città una per quartiere. Se la tua zona è libera, la riservo a te.</p>
+            <p className="mt-5 border-t border-white/15 pt-4 text-sm text-paper/60">Esclusiva di zona: una concessionaria per comune, nelle città una per quartiere. Se la tua zona è libera, è riservata a te.</p>
           </div>
         </div>
       </div>

@@ -21,7 +21,7 @@ export const siteConfig = {
   name: "Zero contatti persi",
   tagline: "Risposta in 2 minuti, 7 giorni su 7, per concessionarie e rivenditori auto",
   description:
-    "Rispondo entro 2 minuti alle chiamate perse e ai messaggi WhatsApp della tua concessionaria, anche la sera e la domenica. Audit gratuito di 14 giorni a Catania e Sicilia orientale.",
+    "Risposta entro 2 minuti alle chiamate perse e ai messaggi WhatsApp della tua concessionaria, anche la sera e la domenica. Audit gratuito di 14 giorni a Catania e Sicilia orientale.",
   legalName: process.env.NEXT_PUBLIC_LEGAL_NAME ?? "",
   legalVat: process.env.NEXT_PUBLIC_LEGAL_VAT ?? "",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
