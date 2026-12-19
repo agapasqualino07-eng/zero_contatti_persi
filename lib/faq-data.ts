@@ -32,8 +32,12 @@ export const faqs = [
     a: "I dati sono conservati in Europa e firmiamo l'accordo GDPR (art. 28). Il primo messaggio parte solo a chi ha chiamato o scritto, e ogni cliente può scrivere STOP per non ricevere altro.",
   },
   {
+    q: "E se il mio concorrente vuole lo stesso servizio?",
+    a: "Nella sua zona lavoriamo con una sola concessionaria: una per comune, e nelle città una per quartiere. Se un'altra concessionaria della sua zona ci chiede il servizio, siamo tenuti a chiederle prima il permesso. Senza il suo sì, non partiamo con lui.",
+  },
+  {
     q: "Cosa devo fare io?",
-    a: "Circa 30 minuti: ci dice orari e venditori, ci manda il listino (Excel o Google Sheet) e attiva l'inoltro di chiamata. Il resto lo facciamo noi in 7 giorni.",
+    a: "Circa 30 minuti: ci dice orari e venditori, compila l'Excel del parco auto che le regaliamo e attiva l'inoltro di chiamata. Il resto lo facciamo noi in 7 giorni.",
   },
   {
     q: "Cosa succede dopo i 14 giorni?",

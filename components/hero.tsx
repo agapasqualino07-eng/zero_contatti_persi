@@ -6,7 +6,7 @@ import { offer } from "@/lib/site-config";
 const chips: { icon: IconName; text: string }[] = [
   { icon: "chart", text: `Audit gratuito di ${offer.auditDays} giorni` },
   { icon: "euro", text: "Setup a 0 € a gennaio" },
-  { icon: "shield", text: "Una concessionaria per comune" },
+  { icon: "shield", text: "Esclusiva di zona" },
 ];
 
 export function Hero() {

@@ -10,6 +10,7 @@ const results: { icon: IconName; title: string; text: string }[] = [
 
 const bonus: { icon: IconName; objection: string; title: string; text: string }[] = [
   { icon: "chart", objection: "«Non so se perdo davvero contatti.»", title: "Audit «Contatti persi»", text: "14 giorni gratuiti prima di comprare, con report finale in sede." },
+  { icon: "table", objection: "«Non ho un elenco ordinato delle mie auto da dare all'assistente.»", title: "Excel del parco auto, in regalo", text: "Già configurato: stato, prezzo, km, link all'annuncio, menu a tendina e controlli. Lo riceve appena richiede l'audit." },
   { icon: "users", objection: "«I miei venditori non sapranno chiudere questi clienti.»", title: "Kit venditori", text: "Script e checklist per confermare l'appuntamento e chiudere." },
   { icon: "star", objection: "«Vendo, ma online la mia reputazione non cresce.»", title: "Recensioni dopo la consegna", text: "Un messaggio automatico, senza filtri e senza incentivi." },
   { icon: "chart", objection: "«Come faccio a sapere che funziona?»", title: "Report mensile e call da 20 minuti", text: "Contatti, tempi di risposta, appuntamenti e auto vendute dichiarate." },
@@ -34,10 +35,10 @@ export function Stack() {
         ))}
       </ul>
 
-      <h3 className="mt-20 font-display text-3xl leading-tight tracking-tight sm:text-4xl">Quattro bonus, ognuno contro un dubbio</h3>
-      <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        {bonus.map((b) => (
-          <li key={b.title} className="flex flex-col rounded-3xl border border-line bg-card p-6">
+      <h3 className="mt-20 font-display text-3xl leading-tight tracking-tight sm:text-4xl">Cinque bonus, ognuno contro un dubbio</h3>
+      <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+        {bonus.map((b, i) => (
+          <li key={b.title} className={`${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} flex flex-col rounded-3xl border border-line bg-card p-6`}>
             <Icon name={b.icon} className="h-6 w-6 text-ok" />
             <p className="mt-4 text-sm italic leading-snug text-muted">{b.objection}</p>
             <p className="mt-4 font-semibold">{b.title}</p>

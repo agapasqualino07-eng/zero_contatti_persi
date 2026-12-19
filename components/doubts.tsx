@@ -12,7 +12,7 @@ const phases = [
   {
     title: "Durante l'attivazione",
     rows: [
-      ["Non ho tempo di configurare.", "Servono 30 minuti suoi. Il resto lo facciamo noi in 7 giorni."],
+      ["Non ho tempo di configurare.", "Servono 30 minuti suoi e l'Excel che le regaliamo. Il resto lo facciamo noi in 7 giorni."],
       ["Il bot inventa i prezzi.", "Usa solo il suo listino. Se un dato manca, passa al venditore."],
       ["I venditori si sentono scavalcati.", "Quando prendono la chat, l'assistente tace. Non entriamo nei portali."],
     ],

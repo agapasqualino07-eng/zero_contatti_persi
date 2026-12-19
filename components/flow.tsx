@@ -5,7 +5,7 @@ import { offer } from "@/lib/site-config";
 const phases = [
   { n: "1", title: `Audit di ${offer.auditDays} giorni`, text: "Registriamo i contatti che arrivano da telefono e WhatsApp, senza rispondere al posto suo. Prima firmiamo un'autorizzazione." },
   { n: "2", title: "Report in sede", text: "Quanti contatti, a che ora, quanti senza risposta, tradotti in auto e in euro. Se i numeri sono bassi, ci stringiamo la mano." },
-  { n: "3", title: `Attivazione in ${offer.activationDays} giorni`, text: `Se decide di partire, configuriamo tutto noi sul suo listino. A lei servono circa ${offer.ownerMinutes} minuti.` },
+  { n: "3", title: `Attivazione in ${offer.activationDays} giorni`, text: `Se decide di partire, configuriamo tutto noi sul suo Excel del parco auto. A lei servono circa ${offer.ownerMinutes} minuti.` },
 ];
 
 const steps: { time: string; icon: IconName; title: string; text: string; miss?: boolean }[] = [

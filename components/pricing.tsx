@@ -35,6 +35,13 @@ export function Pricing() {
             </div>
             <div className="flex items-baseline justify-between gap-4 py-4">
               <dt>
+                <p className="font-semibold">Excel del parco auto</p>
+                <p className="text-sm text-muted">Già configurato, in regalo appena richiede l&apos;audit</p>
+              </dt>
+              <dd className="font-display text-3xl text-ok">in regalo</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 py-4">
+              <dt>
                 <p className="font-semibold">Audit di {offer.auditDays} giorni</p>
                 <p className="text-sm text-muted">Report finale in sede</p>
               </dt>
@@ -59,7 +66,7 @@ export function Pricing() {
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-amber">Pagamento annuale anticipato</p>
             <p className="mt-4 font-display text-4xl text-paper">{formatEuro(offer.annualPrice)}</p>
             <p className="mt-2 text-paper/70">per 12 mesi, invece di {formatEuro(offer.annualListPrice)}. Risparmia {formatEuro(offer.annualListPrice - offer.annualPrice)}. Si sceglie dopo l&apos;audit, in alternativa al canone mensile.</p>
-            <p className="mt-5 border-t border-white/15 pt-4 text-sm text-paper/60">Una sola concessionaria per comune: se la sua zona è libera, la riserviamo a lei.</p>
+            <p className="mt-5 border-t border-white/15 pt-4 text-sm text-paper/60">Esclusiva di zona: una concessionaria per comune, nelle città una per quartiere. Se la sua zona è libera, la riserviamo a lei.</p>
           </div>
         </div>
       </div>

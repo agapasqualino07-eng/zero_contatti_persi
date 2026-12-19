@@ -3,7 +3,7 @@ import { offer } from "@/lib/site-config";
 
 const levers: { icon: IconName; label: string; title: string; text: string }[] = [
   { icon: "target", label: "Risultato", title: "Nessuna chiamata persa", text: "Ogni contatto riceve una risposta, anche quando il banco è chiuso." },
-  { icon: "shield", label: "Certezza", title: "Garanzie scritte", text: "Quattro garanzie nel contratto, la prima prima ancora di pagare." },
+  { icon: "shield", label: "Certezza", title: "Garanzie scritte", text: "Cinque garanzie nel contratto, la prima prima ancora di pagare." },
   { icon: "clock", label: "Tempo", title: `Attivo in ${offer.activationDays} giorni`, text: "Dalla firma al primo cliente gestito, senza attese lunghe." },
   { icon: "hand", label: "Fatica", title: `${offer.ownerMinutes} minuti suoi`, text: "Configuriamo tutto noi. A lei servono listino, orari e un'ora." },
 ];

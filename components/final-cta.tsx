@@ -10,7 +10,7 @@ export function FinalCta() {
       <div className="relative mx-auto max-w-4xl px-5 py-24 text-center lg:py-32">
         <h2 className="font-display text-4xl leading-[1.05] tracking-tight text-balance sm:text-6xl">Scopra quanti clienti perde. Gratis.</h2>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-paper/75">
-          {offer.auditDays} giorni di audit, un report in sede e nessun obbligo. Richieda l&apos;audit entro il {offer.promoDeadline} per tenere setup a 0 € e primo mese gratis.
+          {offer.auditDays} giorni di audit, un report in sede e nessun obbligo. Con la richiesta riceve in regalo l&apos;Excel per il parco auto. Richieda l&apos;audit entro il {offer.promoDeadline} per tenere setup a 0 € e primo mese gratis.
         </p>
         <div className="mt-9 flex justify-center"><CtaLink variant="bright" /></div>
         {!whatsappConfigured && (
