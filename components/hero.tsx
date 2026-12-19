@@ -24,7 +24,7 @@ export function Hero() {
             <span className="text-amber">un&apos;altra concessionaria.</span>
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-paper/75">
-            {`Rispondiamo entro ${offer.responseMinutes} minuti alle chiamate perse e ai messaggi WhatsApp, anche la sera e la domenica. Il cliente arriva al suo venditore già qualificato, con la visita in agenda.`}
+            {`Con il mio assistente AI rispondo ai suoi clienti entro ${offer.responseMinutes} minuti, anche la sera e la domenica: chiamate perse e messaggi WhatsApp. Poi le passo il cliente già qualificato, con la visita in agenda.`}
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <CtaLink variant="bright" />

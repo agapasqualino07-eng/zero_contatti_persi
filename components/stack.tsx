@@ -2,27 +2,24 @@ import { Section, SectionHeading } from "./section";
 import { Icon, type IconName } from "./icons";
 
 const results: { icon: IconName; title: string; text: string }[] = [
-  { icon: "phoneMissed", title: "Nessuna chiamata persa", text: "Ogni chiamata senza risposta e ogni messaggio WhatsApp ricevono una risposta entro 2 minuti, 7 giorni su 7." },
-  { icon: "user", title: "Clienti già qualificati", text: "Quale auto, permuta, finanziamento, quando può venire. Il venditore riceve il riepilogo, non un numero da richiamare." },
-  { icon: "calendar", title: "Visite già in agenda", text: "L'appuntamento entra nell'agenda Google del venditore e il giorno prima parte il promemoria." },
-  { icon: "message", title: "Meno rincorse", text: "Follow-up solo a chi ha chiesto informazioni, al massimo 3. L'assistente tace quando il venditore prende la chat." },
+  { icon: "phoneMissed", title: "Nessuna chiamata persa", text: "Rispondo a ogni chiamata senza risposta e a ogni messaggio WhatsApp entro 2 minuti, 7 giorni su 7." },
+  { icon: "user", title: "Clienti già qualificati", text: "Scopro quale auto vuole, se ha una permuta, se serve un finanziamento e quando può venire. Il suo venditore riceve il riepilogo, non un numero da richiamare." },
+  { icon: "calendar", title: "Visite già in agenda", text: "Metto l'appuntamento nell'agenda Google del suo venditore e il giorno prima mando il promemoria." },
+  { icon: "message", title: "Meno rincorse", text: "Faccio al massimo 3 follow-up, solo a chi ha chiesto informazioni. Quando il suo venditore prende la chat, io taccio." },
 ];
 
 const bonus: { icon: IconName; objection: string; title: string; text: string }[] = [
-  { icon: "chart", objection: "«Non so se perdo davvero contatti.»", title: "Audit «Contatti persi»", text: "14 giorni gratuiti prima di comprare, con report finale in sede." },
-  { icon: "table", objection: "«Non ho un elenco ordinato delle mie auto da dare all'assistente.»", title: "Excel del parco auto, in regalo", text: "Già configurato: stato, prezzo, km, link all'annuncio, menu a tendina e controlli. Lo riceve appena richiede l'audit." },
-  { icon: "users", objection: "«I miei venditori non sapranno chiudere questi clienti.»", title: "Kit venditori", text: "Script e checklist per confermare l'appuntamento e chiudere." },
-  { icon: "star", objection: "«Vendo, ma online la mia reputazione non cresce.»", title: "Recensioni dopo la consegna", text: "Un messaggio automatico, senza filtri e senza incentivi." },
-  { icon: "chart", objection: "«Come faccio a sapere che funziona?»", title: "Report mensile e call da 20 minuti", text: "Contatti, tempi di risposta, appuntamenti e auto vendute dichiarate." },
+  { icon: "chart", objection: "«Non so se perdo davvero contatti.»", title: "Audit «Contatti persi»", text: "14 giorni gratuiti prima di comprare. Il report finale lo porto io in sede." },
+  { icon: "table", objection: "«Non ho un elenco ordinato delle mie auto da dare all'assistente.»", title: "Excel del parco auto, in regalo", text: "Già configurato: stato, prezzo, km, link all'annuncio, menu a tendina e controlli. Glielo regalo appena mi chiede l'audit." },
+  { icon: "users", objection: "«I miei venditori non sapranno chiudere questi clienti.»", title: "Kit venditori", text: "Le consegno script e checklist per confermare l'appuntamento e chiudere in sede." },
+  { icon: "star", objection: "«Vendo, ma online la mia reputazione non cresce.»", title: "Recensioni dopo la consegna", text: "Dopo la consegna mando un messaggio automatico, senza filtri e senza incentivi." },
+  { icon: "chart", objection: "«Come faccio a sapere che funziona?»", title: "Report mensile e call da 20 minuti", text: "Ogni mese le mando contatti, tempi di risposta, appuntamenti e auto vendute dichiarate, e ne parliamo in una call." },
 ];
 
 export function Stack() {
   return (
     <Section>
-      <SectionHeading
-        eyebrow="Cosa ottiene"
-        title="Appuntamenti in più dai contatti che già paga."
-      />
+      <SectionHeading eyebrow="Cosa ottiene" title="Le porto appuntamenti in più dai contatti che già paga." />
       <ul className="mt-12 grid gap-5 sm:grid-cols-2">
         {results.map((r) => (
           <li key={r.title} className="flex gap-5 rounded-3xl border border-line bg-card p-7 shadow-card">

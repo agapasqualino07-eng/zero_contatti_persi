@@ -94,7 +94,7 @@ export function Calculator({ monthlyFee }: { monthlyFee: number }) {
         </div>
         <div className="mt-8">
           <p className="mb-4 text-sm text-paper/60">
-            È una stima costruita sulle sue cifre e su ipotesi modificabili. L&apos;audit di 14 giorni le sostituisce con i dati reali.
+            È una stima costruita sulle sue cifre e su ipotesi modificabili. Con l&apos;audit di 14 giorni le sostituisco con i suoi dati reali.
           </p>
           <CtaLink variant="bright" className="w-full sm:w-auto">Misuro i miei numeri veri, gratis</CtaLink>
         </div>

@@ -4,7 +4,7 @@ import { faqs } from "@/lib/faq-data";
 export function Faq() {
   return (
     <Section id="domande">
-      <SectionHeading eyebrow="Domande" title="Le domande che ci fanno in sede." />
+      <SectionHeading eyebrow="Domande" title="Le domande che mi fanno in sede." />
       <div className="mt-12 max-w-3xl divide-y divide-line rounded-3xl border border-line bg-card shadow-card">
         {faqs.map((f) => (
           <details key={f.q} className="group px-6">

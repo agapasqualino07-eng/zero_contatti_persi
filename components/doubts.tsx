@@ -4,25 +4,25 @@ const phases = [
   {
     title: "Prima di comprare",
     rows: [
-      ["Non so quanti contatti perdo.", "L'audit di 14 giorni lo misura, gratis."],
-      ["Non mi fido di un bot.", "Si presenta come assistente AI. STOP e PERSONA sono sempre attivi."],
+      ["Non so quanti contatti perdo.", "Con l'audit di 14 giorni li misuro io, gratis."],
+      ["Non mi fido di un bot.", "Mi presento come assistente AI. STOP e PERSONA funzionano sempre."],
       ["Costa troppo.", "A gennaio setup a 0 € e primo mese gratis. Il canone si ripaga con 1 auto ogni 3-4 mesi."],
     ],
   },
   {
     title: "Durante l'attivazione",
     rows: [
-      ["Non ho tempo di configurare.", "Servono 30 minuti suoi e l'Excel che le regaliamo. Il resto lo facciamo noi in 7 giorni."],
-      ["Il bot inventa i prezzi.", "Usa solo il suo listino. Se un dato manca, passa al venditore."],
-      ["I venditori si sentono scavalcati.", "Quando prendono la chat, l'assistente tace. Non entriamo nei portali."],
+      ["Non ho tempo di configurare.", "Mi servono 30 minuti suoi e l'Excel che le regalo. Il resto lo faccio io in 7 giorni."],
+      ["Il bot inventa i prezzi.", "Uso solo il suo listino. Se un dato manca, passo il cliente al suo venditore."],
+      ["I venditori si sentono scavalcati.", "Quando prendono la chat, io mi fermo. E non entro nei portali."],
     ],
   },
   {
     title: "Dopo l'attivazione",
     rows: [
-      ["Come faccio a sapere che funziona?", "Report mensile e call di 20 minuti, con tempi e appuntamenti."],
-      ["E se non porta appuntamenti?", "Garanzia di risultato scritta sui numeri dell'audit."],
-      ["E la privacy?", "Dati in Europa, accordo GDPR firmato, STOP in ogni conversazione."],
+      ["Come faccio a sapere che funziona?", "Ogni mese le mando un report e ne parliamo in una call di 20 minuti."],
+      ["E se non porta appuntamenti?", "La garanzia di risultato la scrivo sui numeri dell'audit."],
+      ["E la privacy?", "Tengo i dati in Europa, firmo l'accordo GDPR e in ogni conversazione c'è STOP."],
     ],
   },
 ];
@@ -30,7 +30,7 @@ const phases = [
 export function Doubts() {
   return (
     <Section tone="white">
-      <SectionHeading eyebrow="Ogni dubbio, una risposta" title="Abbiamo già pensato a quello che sta pensando." />
+      <SectionHeading eyebrow="Ogni dubbio, una risposta" title="Ho già pensato a quello che sta pensando." />
       <div className="mt-12 grid gap-5 lg:grid-cols-3">
         {phases.map((p) => (
           <div key={p.title} className="rounded-3xl border border-line bg-paper p-7">

@@ -15,7 +15,7 @@ export function Header() {
           <a href="#garanzie" className="transition-colors hover:text-paper">Garanzie</a>
           <a href="#domande" className="transition-colors hover:text-paper">Domande</a>
         </nav>
-        <div className="hidden md:block"><CtaLink size="md" variant="bright">Richieda l&apos;audit gratuito</CtaLink></div>
+        <div className="hidden md:block"><CtaLink size="md" variant="bright">Voglio l&apos;audit gratuito</CtaLink></div>
       </div>
     </header>
   );

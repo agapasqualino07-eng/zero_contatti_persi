@@ -15,7 +15,7 @@ const no = [
 export function Fit() {
   return (
     <Section>
-      <SectionHeading eyebrow="Per chi è" title="Per chi è, e per chi no." sub="Preferiamo dirlo subito: se non perde contatti, l'audit lo dimostra e non spende nulla." />
+      <SectionHeading eyebrow="Per chi è" title="Per chi è, e per chi no." sub="Preferisco dirlo subito: se non perde contatti, l'audit lo dimostra e lei non spende nulla." />
       <div className="mt-12 grid gap-5 md:grid-cols-2">
         <div className="rounded-3xl border-2 border-ok/30 bg-card p-7 sm:p-8">
           <h3 className="font-display text-2xl text-ok">Fa per lei se</h3>
