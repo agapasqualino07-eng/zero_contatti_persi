@@ -1,9 +1,9 @@
 import { Section, SectionHeading } from "./section";
 
 const rows = [
-  { k: "Configurazione", a: "La fa e la aggiorna lei", b: "La faccio io in 7 giorni, a lei servono 30 minuti" },
-  { k: "Conoscenza del settore", a: "Istruzioni generiche, uguali per ogni attività", b: "Lavoro sul suo listino: prezzi e disponibilità solo da lì" },
-  { k: "Prova prima di pagare", a: "Di solito una prova gratuita di qualche settimana", b: "Audit di 14 giorni con il report dei suoi contatti persi" },
+  { k: "Configurazione", a: "La fai e la aggiorni tu", b: "La faccio io in 7 giorni, a te servono 30 minuti" },
+  { k: "Conoscenza del settore", a: "Istruzioni generiche, uguali per ogni attività", b: "Lavoro sul tuo listino: prezzi e disponibilità solo da lì" },
+  { k: "Prova prima di pagare", a: "Di solito una prova gratuita di qualche settimana", b: "Audit di 14 giorni con il report dei tuoi contatti persi" },
   { k: "Garanzia", a: "Di solito nessuna sul risultato", b: "Garanzie scritte su copertura dei contatti, attivazione, esclusiva di zona e, dopo l'audit, appuntamenti" },
   { k: "Assistenza", a: "Ticket o chat", b: "A Catania, di persona: rispondo io" },
 ];
@@ -11,7 +11,7 @@ const rows = [
 export function Comparison() {
   return (
     <Section tone="white">
-      <SectionHeading eyebrow="Il confronto" title="Software fai-da-te o servizio fatto per lei." sub="Online esistono assistenti telefonici da poche decine di euro al mese. Per alcune attività vanno bene. Ecco la differenza per una concessionaria." />
+      <SectionHeading eyebrow="Il confronto" title="Software fai-da-te o servizio fatto per te." sub="Online esistono assistenti telefonici da poche decine di euro al mese. Per alcune attività vanno bene. Ecco la differenza per una concessionaria." />
       <div className="mt-12 overflow-x-auto rounded-3xl border border-line bg-card shadow-card">
         <table className="w-full min-w-[680px] text-left">
           <caption className="sr-only">Confronto tra assistenti software generici e il servizio Zero contatti persi</caption>

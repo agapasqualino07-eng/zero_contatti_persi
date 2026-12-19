@@ -9,7 +9,7 @@ export function CalculatorSection() {
         dark
         eyebrow="Il calcolo"
         title="Quanto vale rispondere a tutti?"
-        sub="Inserisca i suoi numeri. Il risultato è una stima prudente, calcolata solo sui contatti che oggi restano senza risposta."
+        sub="Inserisci i tuoi numeri. Il risultato è una stima prudente, calcolata solo sui contatti che oggi restano senza risposta."
       />
       <div className="mt-12">
         <Calculator monthlyFee={offer.monthlyPrice} />

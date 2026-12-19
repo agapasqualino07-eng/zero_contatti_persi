@@ -3,9 +3,9 @@ import { offer } from "@/lib/site-config";
 
 const levers: { icon: IconName; label: string; title: string; text: string }[] = [
   { icon: "target", label: "Risultato", title: "Nessuna chiamata persa", text: "Rispondo a ogni contatto, anche quando il banco è chiuso." },
-  { icon: "shield", label: "Certezza", title: "Garanzie scritte", text: "Le scrivo nel contratto: sono cinque, e la prima vale prima ancora che lei paghi." },
+  { icon: "shield", label: "Certezza", title: "Garanzie scritte", text: "Le scrivo nel contratto: sono cinque, e la prima vale prima ancora che tu paghi." },
   { icon: "clock", label: "Tempo", title: `Parto in ${offer.activationDays} giorni`, text: "Configuro tutto in una settimana dal giorno in cui ho listino e accessi." },
-  { icon: "hand", label: "Fatica", title: `${offer.ownerMinutes} minuti suoi`, text: "Configuro io. A lei servono 30 minuti, l'Excel del parco auto e gli orari dei venditori." },
+  { icon: "hand", label: "Fatica", title: `${offer.ownerMinutes} minuti tuoi`, text: "Configuro io. A te servono 30 minuti, l'Excel del parco auto e gli orari dei venditori." },
 ];
 
 export function ValueStrip() {

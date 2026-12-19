@@ -18,8 +18,8 @@ export default function Privacy() {
       <div className="mt-8 space-y-5 leading-relaxed text-muted">
         <p><strong className="text-ink">Titolare.</strong> {owner}, Catania. Contatto: {email}.</p>
         <p><strong className="text-ink">Questo sito.</strong> Non uso cookie di profilazione né strumenti di analisi e non raccolgo dati con moduli. Il server che ospita il sito registra, per sicurezza, dati tecnici di navigazione come l&apos;indirizzo IP.</p>
-        <p><strong className="text-ink">WhatsApp.</strong> Se mi scrive tramite il pulsante, uso i dati che mi invia (numero, nome, testo del messaggio) solo per rispondere alla sua richiesta di audit. WhatsApp è un servizio di terzi con una propria informativa.</p>
-        <p><strong className="text-ink">Conservazione e diritti.</strong> Conservo i messaggi per il tempo necessario a risponderle e a gestire un eventuale rapporto. Può chiedermi accesso, rettifica o cancellazione scrivendo al contatto indicato sopra.</p>
+        <p><strong className="text-ink">WhatsApp.</strong> Se mi scrivi tramite il pulsante, uso i dati che mi invii (numero, nome, testo del messaggio) solo per rispondere alla tua richiesta di audit. WhatsApp è un servizio di terzi con una propria informativa.</p>
+        <p><strong className="text-ink">Conservazione e diritti.</strong> Conservo i messaggi per il tempo necessario a risponderti e a gestire un eventuale rapporto. Puoi chiedermi accesso, rettifica o cancellazione scrivendo al contatto indicato sopra.</p>
         <p className="rounded-xl border border-dashed border-line p-4 text-sm">Bozza da far rivedere a un legale privacy prima della pubblicazione.</p>
       </div>
     </main>

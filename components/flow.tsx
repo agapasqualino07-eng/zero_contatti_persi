@@ -3,17 +3,17 @@ import { Icon, type IconName } from "./icons";
 import { offer } from "@/lib/site-config";
 
 const phases = [
-  { n: "1", title: `Audit di ${offer.auditDays} giorni`, text: "Registro i contatti che arrivano da telefono e WhatsApp, senza rispondere al posto suo. Prima firmiamo un'autorizzazione." },
-  { n: "2", title: "Report in sede", text: "Le porto i numeri di persona: quanti contatti, a che ora, quanti senza risposta, tradotti in auto e in euro. Se sono bassi, ci stringiamo la mano." },
-  { n: "3", title: `Attivazione in ${offer.activationDays} giorni`, text: `Se decide di partire, configuro tutto io sul suo Excel del parco auto. A lei servono circa ${offer.ownerMinutes} minuti.` },
+  { n: "1", title: `Audit di ${offer.auditDays} giorni`, text: "Registro i contatti che arrivano da telefono e WhatsApp, senza rispondere al posto tuo. Prima firmiamo un'autorizzazione." },
+  { n: "2", title: "Report in sede", text: "Ti porto i numeri di persona: quanti contatti, a che ora, quanti senza risposta, tradotti in auto e in euro. Se sono bassi, ci stringiamo la mano." },
+  { n: "3", title: `Attivazione in ${offer.activationDays} giorni`, text: `Se decidi di partire, configuro tutto io sul tuo Excel del parco auto. A te servono circa ${offer.ownerMinutes} minuti.` },
 ];
 
 const steps: { time: string; icon: IconName; title: string; text: string; miss?: boolean }[] = [
   { time: "21:04", icon: "phoneMissed", miss: true, title: "Il cliente chiama e nessuno risponde", text: "Sente un messaggio: se preme 1, gli scrivo subito su WhatsApp." },
   { time: "21:05", icon: "message", title: "Gli scrivo su WhatsApp", text: "Mi presento come assistente AI della concessionaria e chiedo per quale auto ha chiamato." },
-  { time: "21:07", icon: "user", title: "Due domande, una alla volta", text: "Chiedo della permuta e del finanziamento. Se un dato manca nel listino, lo dico e passo il cliente al suo venditore." },
-  { time: "21:09", icon: "calendar", title: "Fisso la visita", text: "Propongo due orari e inserisco l'appuntamento nell'agenda del suo venditore. Il giorno prima mando il promemoria." },
-  { time: "21:09", icon: "hand", title: "Avviso il suo venditore", text: "Gli mando nome, telefono, auto, permuta, finanziamento e orario. Con un tap prende la chat e io mi fermo." },
+  { time: "21:07", icon: "user", title: "Due domande, una alla volta", text: "Chiedo della permuta e del finanziamento. Se un dato manca nel listino, lo dico e passo il cliente al tuo venditore." },
+  { time: "21:09", icon: "calendar", title: "Fisso la visita", text: "Propongo due orari e inserisco l'appuntamento nell'agenda del tuo venditore. Il giorno prima mando il promemoria." },
+  { time: "21:09", icon: "hand", title: "Avviso il tuo venditore", text: "Gli mando nome, telefono, auto, permuta, finanziamento e orario. Con un tap prende la chat e io mi fermo." },
 ];
 
 export function Flow() {
@@ -48,7 +48,7 @@ export function Flow() {
         ))}
       </ol>
       <p className="mt-10 max-w-2xl rounded-2xl bg-paper p-5 text-sm leading-relaxed text-muted">
-        Se il cliente non preme 1, non parte nessun messaggio e il suo venditore riceve l&apos;avviso &quot;chiamata persa da +39…&quot; per richiamare. Scrivo per primo solo a chi ha chiamato o scritto.
+        Se il cliente non preme 1, non parte nessun messaggio e il tuo venditore riceve l&apos;avviso &quot;chiamata persa da +39…&quot; per richiamare. Scrivo per primo solo a chi ha chiamato o scritto.
       </p>
     </Section>
   );

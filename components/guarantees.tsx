@@ -7,25 +7,25 @@ const items: { icon: IconName; tag: string; title: string; text: string }[] = [
     icon: "chart",
     tag: "Prima di pagare",
     title: "Audit gratuito: se i numeri sono bassi, finisce lì",
-    text: `Per ${offer.auditDays} giorni conto i suoi contatti senza rispondere al posto suo. Se non ne perde abbastanza, non le vendo niente.`,
+    text: `Per ${offer.auditDays} giorni conto i tuoi contatti senza rispondere al posto tuo. Se non ne perdi abbastanza, non ti vendo niente.`,
   },
   {
     icon: "phoneMissed",
     tag: "Garanzia di copertura",
-    title: "Se troppi contatti restano senza risposta, quel mese non paga",
-    text: `Ogni mese conto i contatti arrivati sui canali collegati e glielo mostro nel report. Se più del ${offer.coverageThresholdPct}% resta senza una mia risposta, quel canone non mi è dovuto.`,
+    title: "Se troppi contatti restano senza risposta, quel mese non paghi",
+    text: `Ogni mese conto i contatti arrivati sui canali collegati e te lo mostro nel report. Se più del ${offer.coverageThresholdPct}% resta senza una mia risposta, quel canone non mi è dovuto.`,
   },
   {
     icon: "clock",
     tag: "Garanzia di attivazione",
     title: `Parto in ${offer.activationDays} giorni, o ogni giorno di ritardo lo scalo`,
-    text: `Dal giorno in cui mi consegna listino e accessi, attivo il servizio entro ${offer.activationDays} giorni. Ogni giorno di ritardo lo scalo dal primo canone dovuto.`,
+    text: `Dal giorno in cui mi consegni listino e accessi, attivo il servizio entro ${offer.activationDays} giorni. Ogni giorno di ritardo lo scalo dal primo canone dovuto.`,
   },
   {
     icon: "target",
     tag: "Garanzia di risultato",
     title: "Un numero scritto, o lavoro gratis",
-    text: "Dopo l'audit scrivo nel contratto, sui suoi dati, quanti appuntamenti in più le porto nei primi 60 giorni. Se non li raggiungo, continuo a lavorare gratis finché non li raggiungo.",
+    text: "Dopo l'audit scrivo nel contratto, sui tuoi dati, quanti appuntamenti in più ti porto nei primi 60 giorni. Se non li raggiungo, continuo a lavorare gratis finché non li raggiungo.",
   },
 ];
 
@@ -50,7 +50,7 @@ export function Guarantees() {
             <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ok">Garanzia di esclusiva</p>
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-ok/10 text-ok"><Icon name="lock" className="h-6 w-6" /></span>
           </div>
-          <h3 className="mt-5 max-w-3xl font-display text-2xl leading-tight sm:text-3xl">Nella sua zona lavoro con una sola concessionaria: la sua.</h3>
+          <h3 className="mt-5 max-w-3xl font-display text-2xl leading-tight sm:text-3xl">Nella tua zona lavoro con una sola concessionaria: la tua.</h3>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <div className="rounded-2xl bg-paper p-5">
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">Nei comuni</p>
@@ -63,8 +63,8 @@ export function Guarantees() {
             </div>
             <div className="rounded-2xl bg-paper p-5">
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">Se arriva un concorrente</p>
-              <p className="mt-2 font-display text-xl leading-tight">Le chiedo prima il permesso</p>
-              <p className="mt-1 text-sm text-muted">Senza il suo sì, non gli offro il servizio.</p>
+              <p className="mt-2 font-display text-xl leading-tight">Ti chiedo prima il permesso</p>
+              <p className="mt-1 text-sm text-muted">Senza il tuo sì, non gli offro il servizio.</p>
             </div>
           </div>
           <p className="mt-5 font-mono text-xs text-muted">05 / 05</p>

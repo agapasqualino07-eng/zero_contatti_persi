@@ -6,7 +6,7 @@ export function Pricing() {
   const monthsPerCar = (offer.exampleMargin / offer.monthlyPrice).toFixed(1).replace(".", ",");
   return (
     <Section id="prezzo" tone="dark">
-      <SectionHeading dark eyebrow="Il prezzo" title="Un prezzo solo, scritto qui." sub="Stesso prezzo per tutti. Lei paga solo dopo aver visto il report dell'audit." />
+      <SectionHeading dark eyebrow="Il prezzo" title="Un prezzo solo, scritto qui." sub="Stesso prezzo per tutti. Paghi solo dopo aver visto il report dell'audit." />
 
       <div className="mt-12 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="rounded-3xl bg-card p-7 text-ink shadow-lift sm:p-9">
@@ -29,44 +29,44 @@ export function Pricing() {
             <div className="flex items-baseline justify-between gap-4 py-4">
               <dt>
                 <p className="font-semibold">Primo mese</p>
-                <p className="text-sm text-muted">Il primo canone lo paga il mese dopo l&apos;attivazione</p>
+                <p className="text-sm text-muted">Il primo canone lo paghi il mese dopo l&apos;attivazione</p>
               </dt>
               <dd className="font-display text-3xl text-ok">gratis</dd>
             </div>
             <div className="flex items-baseline justify-between gap-4 py-4">
               <dt>
                 <p className="font-semibold">Excel del parco auto</p>
-                <p className="text-sm text-muted">Già configurato: glielo regalo appena mi chiede l&apos;audit</p>
+                <p className="text-sm text-muted">Già configurato: te lo regalo appena mi chiedi l&apos;audit</p>
               </dt>
               <dd className="font-display text-3xl text-ok">in regalo</dd>
             </div>
             <div className="flex items-baseline justify-between gap-4 py-4">
               <dt>
                 <p className="font-semibold">Audit di {offer.auditDays} giorni</p>
-                <p className="text-sm text-muted">Le porto il report in sede</p>
+                <p className="text-sm text-muted">Ti porto il report in sede</p>
               </dt>
               <dd className="font-display text-3xl text-ok">0 €</dd>
             </div>
           </dl>
           <p className="mt-3 text-sm text-muted">
-            Valgono se mi chiede l&apos;audit entro il {offer.promoDeadline}, anche se firma dopo quella data. Dal 1° febbraio il setup torna a {formatEuro(offer.setupPrice)}.
+            Valgono se mi chiedi l&apos;audit entro il {offer.promoDeadline}, anche se firmi dopo quella data. Dal 1° febbraio il setup torna a {formatEuro(offer.setupPrice)}.
           </p>
           <div className="mt-8"><CtaLink className="w-full sm:w-auto" /></div>
         </div>
 
         <div className="flex flex-col gap-6">
           <div className="rounded-3xl border border-white/15 bg-white/5 p-7">
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-amber">Quanto deve recuperare</p>
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-amber">Quanto devi recuperare</p>
             <p className="mt-4 font-display text-4xl leading-tight">1 auto ogni {monthsPerCar} mesi</p>
             <p className="mt-3 leading-relaxed text-paper/70">
-              Con un margine di {formatEuro(offer.exampleMargin)} ad auto, basta questo per coprire il canone di {formatEuro(offer.monthlyPrice)}. Con il suo margine, il calcolo qui sopra le dà il numero esatto.
+              Con un margine di {formatEuro(offer.exampleMargin)} ad auto, basta questo per coprire il canone di {formatEuro(offer.monthlyPrice)}. Con il tuo margine, il calcolo qui sopra ti dà il numero esatto.
             </p>
           </div>
           <div className="flex-1 rounded-3xl border border-white/15 bg-white/5 p-7">
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-amber">Pagamento annuale anticipato</p>
             <p className="mt-4 font-display text-4xl text-paper">{formatEuro(offer.annualPrice)}</p>
-            <p className="mt-2 text-paper/70">per 12 mesi, invece di {formatEuro(offer.annualListPrice)}. Risparmia {formatEuro(offer.annualListPrice - offer.annualPrice)}. Sceglie dopo l&apos;audit, in alternativa al canone mensile.</p>
-            <p className="mt-5 border-t border-white/15 pt-4 text-sm text-paper/60">Esclusiva di zona: una concessionaria per comune, nelle città una per quartiere. Se la sua zona è libera, la riservo a lei.</p>
+            <p className="mt-2 text-paper/70">per 12 mesi, invece di {formatEuro(offer.annualListPrice)}. Risparmi {formatEuro(offer.annualListPrice - offer.annualPrice)}. Scegli dopo l&apos;audit, in alternativa al canone mensile.</p>
+            <p className="mt-5 border-t border-white/15 pt-4 text-sm text-paper/60">Esclusiva di zona: una concessionaria per comune, nelle città una per quartiere. Se la tua zona è libera, la riservo a te.</p>
           </div>
         </div>
       </div>

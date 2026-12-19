@@ -1,17 +1,18 @@
 import { ctaHref, whatsappConfigured } from "@/lib/site-config";
 
 type Variant = "primary" | "bright" | "ghost" | "ghostDark";
-type Size = "md" | "lg";
+type Size = "md" | "lg" | "xl";
 
 const variants: Record<Variant, string> = {
   primary: "bg-ok text-white shadow-card hover:bg-ok-dark",
-  bright: "bg-ok-bright text-ink shadow-lift hover:bg-[#4ade80]",
+  bright: "bg-ok-bright text-ink shadow-[0_10px_32px_-8px_rgb(34_197_94/0.7)] hover:bg-[#4ade80]",
   ghost: "border border-ink/25 text-ink hover:bg-ink/5",
   ghostDark: "border border-white/30 text-paper hover:bg-white/10",
 };
 const sizes: Record<Size, string> = {
   md: "min-h-11 px-4 py-2.5 text-sm",
   lg: "min-h-14 px-7 py-4 text-base",
+  xl: "min-h-16 px-9 py-4 text-lg font-bold",
 };
 
 export function CtaLink({

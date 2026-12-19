@@ -11,8 +11,8 @@ export function Problem() {
     <Section>
       <SectionHeading
         eyebrow="Il problema"
-        title="Il telefono squilla quando lei è in piazzale con un altro cliente."
-        sub="Chi chiama la sera, la domenica o all'ora di pranzo non lascia un messaggio. Chiama la concessionaria dopo. Nessuno sa quanti sono, nemmeno lei, perché una chiamata persa non lascia traccia."
+        title="Il telefono squilla quando sei in piazzale con un altro cliente."
+        sub="Chi chiama la sera, la domenica o all'ora di pranzo non lascia un messaggio. Chiama la concessionaria dopo. Nessuno sa quanti sono, nemmeno tu, perché una chiamata persa non lascia traccia."
       />
       <ul className="mt-14 grid gap-5 md:grid-cols-3">
         {stats.map((s) => (
@@ -31,7 +31,7 @@ export function Problem() {
         ))}
       </ul>
       <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted">
-        Sono dati di terzi, alcuni di fornitori di software e di mercati diversi dal suo. Per questo parto dall&apos;audit: misuro i suoi numeri invece di prestarle quelli degli altri.
+        Sono dati di terzi, alcuni di fornitori di software e di mercati diversi dal tuo. Per questo parto dall&apos;audit: misuro i tuoi numeri invece di prestarti quelli degli altri.
       </p>
     </Section>
   );

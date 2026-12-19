@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/site-config";
 export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-ink/90 text-paper backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
         <a href="#" className="flex items-center gap-2.5 font-display text-lg tracking-tight">
           <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-amber font-mono text-sm font-bold text-ink">0</span>
           {siteConfig.name}

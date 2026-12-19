@@ -12,7 +12,7 @@ const messages: Msg[] = [
 
 export function ChatMock() {
   return (
-    <figure className="relative mx-auto w-full max-w-sm">
+    <figure className="relative mx-auto w-full max-w-[21rem]">
       <div className="overflow-hidden rounded-[2rem] border-[6px] border-ink-soft bg-[#efeae2] shadow-lift ring-1 ring-white/10">
         <div className="flex items-center gap-3 bg-[#075e54] px-4 py-3 text-white">
           <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-white/20 text-sm font-semibold">CE</span>
@@ -39,7 +39,7 @@ export function ChatMock() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-4 text-center text-xs text-paper/60">Esempio illustrativo. Nome, auto e orari sono inventati.</figcaption>
+      <figcaption className="mt-3 text-center text-xs text-paper/60">Esempio illustrativo. Nome, auto e orari sono inventati.</figcaption>
     </figure>
   );
 }
