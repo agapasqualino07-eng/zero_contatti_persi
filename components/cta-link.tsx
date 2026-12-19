@@ -1,12 +1,13 @@
 import { ctaHref, whatsappConfigured } from "@/lib/site-config";
 
-type Variant = "primary" | "onDark" | "ghost";
+type Variant = "primary" | "bright" | "ghost" | "ghostDark";
 type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ok text-white hover:bg-ok-dark",
-  onDark: "bg-amber text-ink hover:bg-[#ffc24d]",
+  primary: "bg-ok text-white shadow-card hover:bg-ok-dark",
+  bright: "bg-ok-bright text-ink shadow-lift hover:bg-[#4ade80]",
   ghost: "border border-ink/25 text-ink hover:bg-ink/5",
+  ghostDark: "border border-white/30 text-paper hover:bg-white/10",
 };
 const sizes: Record<Size, string> = {
   md: "min-h-11 px-4 py-2.5 text-sm",
@@ -31,7 +32,7 @@ export function CtaLink({
     <a
       href={ctaHref(message)}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold shadow-sm transition-colors ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl font-semibold transition duration-200 hover:-translate-y-0.5 active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${variants[variant]} ${sizes[size]} ${className}`}
     >
       {external && (
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 fill-current">

@@ -8,6 +8,9 @@ export const offer = {
   responseMinutes: 2,
   activationDays: 7,
   ownerMinutes: 30,
+  // Soglia della garanzia di copertura: PROPOSTA, da discutere e far rivedere a un legale.
+  coverageThresholdPct: 5,
+  exampleMargin: 1800,
 } as const;
 
 const rawNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");

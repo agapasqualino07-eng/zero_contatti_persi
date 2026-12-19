@@ -1,3 +1,6 @@
+import { Section, SectionHeading } from "./section";
+import { Icon } from "./icons";
+
 const yes = [
   "Riceve almeno 40-60 contatti al mese tra telefono, WhatsApp, portali e sito",
   "La sera, la domenica o a pranzo qualche chiamata resta senza risposta",
@@ -11,29 +14,22 @@ const no = [
 
 export function Fit() {
   return (
-    <section className="bg-card">
-      <div className="mx-auto max-w-6xl px-5 py-16 lg:py-24">
-        <h2 className="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          Per chi è, e per chi no
-        </h2>
-        <p className="mt-4 max-w-2xl text-lg text-muted">
-          Preferiamo dirlo subito: se non perde contatti, l&apos;audit lo dimostra e non spende nulla.
-        </p>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-ok/30 bg-paper p-6 sm:p-8">
-            <h3 className="font-semibold text-ok">Fa per lei se</h3>
-            <ul className="mt-4 space-y-3 leading-relaxed">
-              {yes.map((t) => <li key={t} className="flex gap-3"><span aria-hidden="true" className="text-ok">+</span>{t}</li>)}
-            </ul>
-          </div>
-          <div className="rounded-2xl border border-line bg-paper p-6 sm:p-8">
-            <h3 className="font-semibold text-miss">Non fa per lei se</h3>
-            <ul className="mt-4 space-y-3 leading-relaxed">
-              {no.map((t) => <li key={t} className="flex gap-3"><span aria-hidden="true" className="text-miss">−</span>{t}</li>)}
-            </ul>
-          </div>
+    <Section>
+      <SectionHeading eyebrow="Per chi è" title="Per chi è, e per chi no." sub="Preferiamo dirlo subito: se non perde contatti, l'audit lo dimostra e non spende nulla." />
+      <div className="mt-12 grid gap-5 md:grid-cols-2">
+        <div className="rounded-3xl border-2 border-ok/30 bg-card p-7 sm:p-8">
+          <h3 className="font-display text-2xl text-ok">Fa per lei se</h3>
+          <ul className="mt-5 space-y-4 leading-relaxed">
+            {yes.map((t) => <li key={t} className="flex gap-3"><Icon name="check" className="mt-1 h-5 w-5 shrink-0 text-ok" />{t}</li>)}
+          </ul>
+        </div>
+        <div className="rounded-3xl border border-line bg-card p-7 sm:p-8">
+          <h3 className="font-display text-2xl text-miss">Non fa per lei se</h3>
+          <ul className="mt-5 space-y-4 leading-relaxed">
+            {no.map((t) => <li key={t} className="flex gap-3"><span aria-hidden="true" className="mt-0.5 w-5 shrink-0 text-center text-lg font-bold leading-none text-miss">×</span>{t}</li>)}
+          </ul>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

@@ -1,73 +1,68 @@
 import { CtaLink } from "./cta-link";
+import { Section, SectionHeading } from "./section";
 import { formatEuro, offer } from "@/lib/site-config";
 
 export function Pricing() {
+  const monthsPerCar = (offer.exampleMargin / offer.monthlyPrice).toFixed(1).replace(".", ",");
   return (
-    <section id="prezzo" className="bg-ink text-paper">
-      <div className="mx-auto max-w-6xl px-5 py-16 lg:py-24">
-        <h2 className="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          Un prezzo solo, scritto qui
-        </h2>
-        <p className="mt-4 max-w-2xl text-lg text-paper/75">
-          Stesso prezzo per tutti. Si paga solo dopo aver visto il report dell&apos;audit.
-        </p>
+    <Section id="prezzo" tone="dark">
+      <SectionHeading dark eyebrow="Il prezzo" title="Un prezzo solo, scritto qui." sub="Stesso prezzo per tutti. Si paga solo dopo aver visto il report dell'audit." />
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="rounded-2xl bg-paper p-6 text-ink sm:p-8">
-            <p className="inline-block rounded-full bg-amber px-3 py-1 text-sm font-semibold">
-              Condizioni di gennaio 2027
-            </p>
-            <div className="mt-6 flex flex-wrap items-baseline gap-x-3">
-              <p className="tabular-nums text-6xl font-semibold tracking-tight">{formatEuro(offer.monthlyPrice)}</p>
-              <p className="text-xl text-muted">al mese</p>
-            </div>
-            <dl className="mt-8 divide-y divide-line">
-              <div className="flex items-baseline justify-between gap-4 py-4">
-                <dt>
-                  <p className="font-semibold">Setup e configurazione</p>
-                  <p className="text-sm text-muted">Listino, agenda, inoltro chiamate, template WhatsApp</p>
-                </dt>
-                <dd className="text-right">
-                  <span className="text-muted line-through">{formatEuro(offer.setupPrice)}</span>{" "}
-                  <span className="tabular-nums text-2xl font-semibold text-ok">0 €</span>
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 py-4">
-                <dt>
-                  <p className="font-semibold">Primo mese</p>
-                  <p className="text-sm text-muted">Il primo canone si paga il mese dopo l&apos;attivazione</p>
-                </dt>
-                <dd className="text-right tabular-nums text-2xl font-semibold text-ok">gratis</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 py-4">
-                <dt>
-                  <p className="font-semibold">Audit di 14 giorni</p>
-                  <p className="text-sm text-muted">Report finale in sede</p>
-                </dt>
-                <dd className="text-right tabular-nums text-2xl font-semibold text-ok">0 €</dd>
-              </div>
-            </dl>
-            <p className="mt-2 text-sm text-muted">
-              Valide per chi richiede l&apos;audit entro il {offer.promoDeadline}, anche se firma dopo quella data. Dal 1° febbraio il setup torna a {formatEuro(offer.setupPrice)}.
-            </p>
-            <div className="mt-8">
-              <CtaLink className="w-full sm:w-auto" />
-            </div>
+      <div className="mt-12 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="rounded-3xl bg-card p-7 text-ink shadow-lift sm:p-9">
+          <p className="inline-block rounded-full bg-amber px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-wider">Condizioni di gennaio 2027</p>
+          <div className="mt-6 flex flex-wrap items-baseline gap-x-3">
+            <p className="font-display text-7xl leading-none tracking-tight">{formatEuro(offer.monthlyPrice)}</p>
+            <p className="text-xl text-muted">al mese</p>
           </div>
-
-          <div className="flex flex-col justify-between rounded-2xl border border-white/15 bg-ink-soft p-6 sm:p-8">
-            <div>
-              <h3 className="text-lg font-semibold">Pagamento annuale anticipato</h3>
-              <p className="mt-4 tabular-nums text-5xl font-semibold tracking-tight text-amber">{formatEuro(offer.annualPrice)}</p>
-              <p className="mt-2 text-paper/75">per 12 mesi, invece di {formatEuro(offer.annualListPrice)}.</p>
-              <p className="mt-4 text-paper/75">Risparmia {formatEuro(offer.annualListPrice - offer.annualPrice)}. Si sceglie dopo l&apos;audit, in alternativa al canone mensile.</p>
+          <dl className="mt-8 divide-y divide-line">
+            <div className="flex items-baseline justify-between gap-4 py-4">
+              <dt>
+                <p className="font-semibold">Setup e configurazione</p>
+                <p className="text-sm text-muted">Listino, agenda, inoltro chiamate, template WhatsApp</p>
+              </dt>
+              <dd className="text-right">
+                <span className="text-muted line-through">{formatEuro(offer.setupPrice)}</span>{" "}
+                <span className="font-display text-3xl text-ok">0 €</span>
+              </dd>
             </div>
-            <p className="mt-8 border-t border-white/15 pt-5 text-sm text-paper/60">
-              Una sola concessionaria per comune: se la sua zona è libera, la riserviamo a lei.
+            <div className="flex items-baseline justify-between gap-4 py-4">
+              <dt>
+                <p className="font-semibold">Primo mese</p>
+                <p className="text-sm text-muted">Il primo canone si paga il mese dopo l&apos;attivazione</p>
+              </dt>
+              <dd className="font-display text-3xl text-ok">gratis</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 py-4">
+              <dt>
+                <p className="font-semibold">Audit di {offer.auditDays} giorni</p>
+                <p className="text-sm text-muted">Report finale in sede</p>
+              </dt>
+              <dd className="font-display text-3xl text-ok">0 €</dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-sm text-muted">
+            Valide per chi richiede l&apos;audit entro il {offer.promoDeadline}, anche se firma dopo quella data. Dal 1° febbraio il setup torna a {formatEuro(offer.setupPrice)}.
+          </p>
+          <div className="mt-8"><CtaLink className="w-full sm:w-auto" /></div>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <div className="rounded-3xl border border-white/15 bg-white/5 p-7">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-amber">Quanto deve recuperare</p>
+            <p className="mt-4 font-display text-4xl leading-tight">1 auto ogni {monthsPerCar} mesi</p>
+            <p className="mt-3 leading-relaxed text-paper/70">
+              Con un margine di {formatEuro(offer.exampleMargin)} ad auto, è tutto ciò che serve per coprire il canone di {formatEuro(offer.monthlyPrice)}. Con il suo margine, il calcolo lo trova sopra.
             </p>
+          </div>
+          <div className="flex-1 rounded-3xl border border-white/15 bg-white/5 p-7">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-amber">Pagamento annuale anticipato</p>
+            <p className="mt-4 font-display text-4xl text-paper">{formatEuro(offer.annualPrice)}</p>
+            <p className="mt-2 text-paper/70">per 12 mesi, invece di {formatEuro(offer.annualListPrice)}. Risparmia {formatEuro(offer.annualListPrice - offer.annualPrice)}. Si sceglie dopo l&apos;audit, in alternativa al canone mensile.</p>
+            <p className="mt-5 border-t border-white/15 pt-4 text-sm text-paper/60">Una sola concessionaria per comune: se la sua zona è libera, la riserviamo a lei.</p>
           </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

@@ -1,31 +1,48 @@
 import { CtaLink } from "./cta-link";
 import { ChatMock } from "./chat-mock";
+import { Icon, type IconName } from "./icons";
 import { offer } from "@/lib/site-config";
+
+const chips: { icon: IconName; text: string }[] = [
+  { icon: "chart", text: `Audit gratuito di ${offer.auditDays} giorni` },
+  { icon: "euro", text: "Setup a 0 € a gennaio" },
+  { icon: "shield", text: "Una concessionaria per comune" },
+];
 
 export function Hero() {
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:pb-24">
-      <div>
-        <p className="mb-4 inline-flex rounded-full border border-line bg-card px-3 py-1 text-sm text-muted">
-          Per concessionarie e rivenditori auto · Catania e Sicilia orientale
-        </p>
-        <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-          Ogni chiamata a cui non risponde è un cliente che chiama un&apos;altra concessionaria.
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-          {`Rispondiamo entro ${offer.responseMinutes} minuti alle chiamate perse e ai messaggi WhatsApp, anche la sera e la domenica. Capiamo quale auto cerca il cliente, fissiamo la visita nell'agenda del suo venditore e le passiamo il contatto già qualificato.`}
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <CtaLink />
-          <a href="#come-funziona" className="inline-flex min-h-14 items-center justify-center px-4 font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-            Vedo come funziona
-          </a>
+    <section className="relative overflow-hidden bg-ink text-paper">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-32 h-[34rem] w-[34rem] rounded-full bg-ok/30 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-32 h-[26rem] w-[26rem] rounded-full bg-miss/15 blur-3xl" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-5 pb-32 pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:pb-40 lg:pt-20">
+        <div>
+          <p className="inline-flex rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-paper/80">
+            Concessionarie e rivenditori auto · Catania
+          </p>
+          <h1 className="mt-6 font-display text-[2.6rem] leading-[1.04] tracking-tight text-balance sm:text-6xl lg:text-[4.25rem]">
+            Ogni chiamata a cui non risponde è un cliente che chiama{" "}
+            <span className="text-amber">un&apos;altra concessionaria.</span>
+          </h1>
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-paper/75">
+            {`Rispondiamo entro ${offer.responseMinutes} minuti alle chiamate perse e ai messaggi WhatsApp, anche la sera e la domenica. Il cliente arriva al suo venditore già qualificato, con la visita in agenda.`}
+          </p>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <CtaLink variant="bright" />
+            <a href="#come-funziona" className="inline-flex min-h-14 items-center justify-center px-4 font-medium text-paper underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">
+              Vedo come funziona
+            </a>
+          </div>
+          <ul className="mt-10 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-paper/75">
+            {chips.map((c) => (
+              <li key={c.text} className="flex items-center gap-2">
+                <Icon name={c.icon} className="h-4 w-4 text-amber" />
+                {c.text}
+              </li>
+            ))}
+          </ul>
         </div>
-        <p className="mt-4 text-sm text-muted">
-          Per {offer.auditDays} giorni contiamo i contatti che perde, senza rispondere al posto suo. Se i numeri sono bassi, finisce lì.
-        </p>
+        <ChatMock />
       </div>
-      <ChatMock />
     </section>
   );
 }

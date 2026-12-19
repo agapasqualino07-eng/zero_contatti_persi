@@ -9,7 +9,8 @@ import { Pricing } from "@/components/pricing";
 import { Guarantees } from "@/components/guarantees";
 import { Fit } from "@/components/fit";
 import { Comparison } from "@/components/comparison";
-import { Rules } from "@/components/rules";
+import { Doubts } from "@/components/doubts";
+import { ValueStrip } from "@/components/value-strip";
 import { Faq } from "@/components/faq";
 import { FinalCta } from "@/components/final-cta";
 import { Footer } from "@/components/footer";
@@ -23,15 +24,16 @@ export default function Home() {
       <Header />
       <main id="contenuto">
         <Hero />
+        <ValueStrip />
         <Problem />
         <CalculatorSection />
         <Flow />
         <Stack />
         <Pricing />
         <Guarantees />
+        <Doubts />
         <Fit />
         <Comparison />
-        <Rules />
         <Faq />
         <FinalCta />
       </main>

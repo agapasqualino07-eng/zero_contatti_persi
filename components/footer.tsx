@@ -3,14 +3,14 @@ import { siteConfig } from "@/lib/site-config";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-paper">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+    <footer className="border-t border-white/10 bg-ink text-paper/70">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm text-paper/60 sm:flex-row sm:items-center sm:justify-between">
         <p>
           © 2027 {siteConfig.name}
           {siteConfig.legalName && ` · ${siteConfig.legalName}`}
           {siteConfig.legalVat && ` · P.IVA ${siteConfig.legalVat}`} · Catania
         </p>
-        <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">Privacy</Link>
+        <Link href="/privacy" className="underline underline-offset-4 hover:text-paper">Privacy</Link>
       </div>
     </footer>
   );

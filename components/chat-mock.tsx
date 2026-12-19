@@ -1,3 +1,5 @@
+import { Icon } from "./icons";
+
 type Msg = { from: "bot" | "client"; text: string; time: string };
 
 const messages: Msg[] = [
@@ -10,8 +12,8 @@ const messages: Msg[] = [
 
 export function ChatMock() {
   return (
-    <figure className="mx-auto w-full max-w-sm">
-      <div className="overflow-hidden rounded-[2rem] border-[6px] border-ink bg-[#efeae2] shadow-2xl">
+    <figure className="relative mx-auto w-full max-w-sm">
+      <div className="overflow-hidden rounded-[2rem] border-[6px] border-ink-soft bg-[#efeae2] shadow-lift ring-1 ring-white/10">
         <div className="flex items-center gap-3 bg-[#075e54] px-4 py-3 text-white">
           <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-white/20 text-sm font-semibold">CE</span>
           <div>
@@ -19,27 +21,25 @@ export function ChatMock() {
             <p className="text-xs text-white/80">assistente AI</p>
           </div>
         </div>
-        <div className="space-y-2.5 px-3 py-4">
-          <p className="mx-auto w-fit rounded-md bg-white/80 px-3 py-1 text-xs text-miss">
-            Chiamata persa · domenica 21:04
-          </p>
+        <div className="space-y-2.5 px-3 py-4 text-ink">
           {messages.map((m, i) => (
-            <div
-              key={i}
-              className={`chat-msg flex ${m.from === "client" ? "justify-end" : "justify-start"}`}
-              style={{ animationDelay: `${0.5 + i * 0.7}s` }}
-            >
-              <p className={`max-w-[85%] rounded-xl px-3 py-2 text-[13px] leading-snug text-ink shadow-sm ${m.from === "client" ? "bg-[#d9fdd3]" : "bg-white"}`}>
+            <div key={i} className={`chat-msg flex ${m.from === "client" ? "justify-end" : "justify-start"}`} style={{ animationDelay: `${0.5 + i * 0.7}s` }}>
+              <p className={`max-w-[85%] rounded-xl px-3 py-2 text-[13px] leading-snug shadow-sm ${m.from === "client" ? "bg-[#d9fdd3]" : "bg-white"}`}>
                 {m.text}
                 <span className="ml-2 align-bottom text-[10px] text-muted">{m.time}</span>
               </p>
             </div>
           ))}
         </div>
+        <div className="flex items-center gap-3 border-t border-black/5 bg-white px-4 py-3 text-ink">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-miss/10 text-miss"><Icon name="phoneMissed" className="h-5 w-5" /></span>
+          <div className="text-sm leading-tight">
+            <p className="font-semibold">Chiamata persa · 21:04</p>
+            <p className="font-medium text-ok">Risposta inviata · 21:05</p>
+          </div>
+        </div>
       </div>
-      <figcaption className="mt-3 text-center text-xs text-muted">
-        Esempio illustrativo. Nome, auto e orari sono inventati.
-      </figcaption>
+      <figcaption className="mt-4 text-center text-xs text-paper/60">Esempio illustrativo. Nome, auto e orari sono inventati.</figcaption>
     </figure>
   );
 }

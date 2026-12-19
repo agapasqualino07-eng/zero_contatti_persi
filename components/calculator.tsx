@@ -55,7 +55,7 @@ export function Calculator({ monthlyFee }: { monthlyFee: number }) {
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
-      <div className="space-y-5 rounded-2xl border border-line bg-card p-6 sm:p-8">
+      <div className="space-y-5 rounded-3xl bg-card p-6 text-ink shadow-lift sm:p-8">
         <Field label="Contatti al mese" hint="Telefono, WhatsApp, portali e sito, tutti insieme." value={contacts} onChange={setContacts} />
         <Field label="Quanti restano senza risposta" hint="Se non lo sa, 30% è una stima prudente." value={missedPct} onChange={setMissedPct} suffix="%" />
         <Field label="Margine medio per auto" value={margin} onChange={setMargin} suffix="€" />
@@ -69,12 +69,12 @@ export function Calculator({ monthlyFee }: { monthlyFee: number }) {
         </details>
       </div>
 
-      <div className="flex flex-col justify-between rounded-2xl bg-ink p-6 text-paper sm:p-8">
+      <div className="flex flex-col justify-between rounded-3xl border border-white/15 bg-white/5 p-6 text-paper sm:p-8">
         <div aria-live="polite">
           <p className="text-sm text-paper/70">
             Su circa {nf.format(r.missed)} contatti persi al mese, ogni mese recupera
           </p>
-          <p className="mt-2 tabular-nums text-6xl font-semibold tracking-tight text-amber">
+          <p className="mt-2 font-display text-7xl leading-none tracking-tight text-amber">
             {nf.format(r.extraCars)} <span className="text-3xl">auto</span>
           </p>
           <p className="mt-3 text-xl">
@@ -96,7 +96,7 @@ export function Calculator({ monthlyFee }: { monthlyFee: number }) {
           <p className="mb-4 text-sm text-paper/60">
             È una stima costruita sulle sue cifre e su ipotesi modificabili. L&apos;audit di 14 giorni le sostituisce con i dati reali.
           </p>
-          <CtaLink variant="onDark" className="w-full sm:w-auto">Misuro i miei numeri veri, gratis</CtaLink>
+          <CtaLink variant="bright" className="w-full sm:w-auto">Misuro i miei numeri veri, gratis</CtaLink>
         </div>
       </div>
     </div>

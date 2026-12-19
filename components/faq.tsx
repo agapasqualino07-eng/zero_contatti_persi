@@ -1,20 +1,21 @@
+import { Section, SectionHeading } from "./section";
 import { faqs } from "@/lib/faq-data";
 
 export function Faq() {
   return (
-    <section id="domande" className="mx-auto max-w-3xl px-5 py-16 lg:py-24">
-      <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Le domande che ci fanno in sede</h2>
-      <div className="mt-8 divide-y divide-line rounded-2xl border border-line bg-card">
+    <Section id="domande">
+      <SectionHeading eyebrow="Domande" title="Le domande che ci fanno in sede." />
+      <div className="mt-12 max-w-3xl divide-y divide-line rounded-3xl border border-line bg-card shadow-card">
         {faqs.map((f) => (
-          <details key={f.q} className="group px-5">
-            <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-4 font-semibold">
+          <details key={f.q} className="group px-6">
+            <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-4 py-4 font-semibold transition-colors hover:text-ok">
               {f.q}
-              <span aria-hidden="true" className="faq-plus shrink-0 text-2xl leading-none text-muted transition-transform">+</span>
+              <span aria-hidden="true" className="faq-plus shrink-0 text-2xl leading-none text-muted transition-transform duration-200">+</span>
             </summary>
-            <p className="pb-5 leading-relaxed text-muted">{f.a}</p>
+            <p className="pb-6 leading-relaxed text-muted">{f.a}</p>
           </details>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

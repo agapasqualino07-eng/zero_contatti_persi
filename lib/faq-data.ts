@@ -13,7 +13,7 @@ export const faqs = [
   },
   {
     q: "Online ci sono assistenti a 70 euro al mese.",
-    a: "Vero, e per alcune attività vanno bene. Sono software generici: li configura e li tiene aggiornati lei. Noi facciamo la configurazione in 7 giorni, lavoriamo sul suo listino e le garantiamo per contratto il tempo di risposta. Se preferisce il fai-da-te, è una scelta valida.",
+    a: "Vero, e per alcune attività vanno bene. Sono software generici: li configura e li tiene aggiornati lei. Noi facciamo la configurazione in 7 giorni, lavoriamo sul suo listino e le garantiamo per contratto la copertura dei contatti. Se preferisce il fai-da-te, è una scelta valida.",
   },
   {
     q: "AutoScout24 ha già un assistente AI.",

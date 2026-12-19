@@ -3,21 +3,19 @@ import { siteConfig } from "@/lib/site-config";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-ink/90 text-paper backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <a href="#" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-ink font-mono text-sm text-amber">
-            0
-          </span>
+        <a href="#" className="flex items-center gap-2.5 font-display text-lg tracking-tight">
+          <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-amber font-mono text-sm font-bold text-ink">0</span>
           {siteConfig.name}
         </a>
-        <nav aria-label="Sezioni" className="hidden items-center gap-6 text-sm text-muted lg:flex">
-          <a href="#come-funziona" className="hover:text-ink">Come funziona</a>
-          <a href="#prezzo" className="hover:text-ink">Prezzo</a>
-          <a href="#garanzie" className="hover:text-ink">Garanzie</a>
-          <a href="#domande" className="hover:text-ink">Domande</a>
+        <nav aria-label="Sezioni" className="hidden items-center gap-7 text-sm text-paper/70 lg:flex">
+          <a href="#come-funziona" className="transition-colors hover:text-paper">Come funziona</a>
+          <a href="#prezzo" className="transition-colors hover:text-paper">Prezzo</a>
+          <a href="#garanzie" className="transition-colors hover:text-paper">Garanzie</a>
+          <a href="#domande" className="transition-colors hover:text-paper">Domande</a>
         </nav>
-        <div className="hidden md:block"><CtaLink size="md">Richieda l&apos;audit gratuito</CtaLink></div>
+        <div className="hidden md:block"><CtaLink size="md" variant="bright">Richieda l&apos;audit gratuito</CtaLink></div>
       </div>
     </header>
   );
