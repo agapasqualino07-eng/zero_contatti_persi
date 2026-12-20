@@ -1,0 +1,23 @@
+{
+  "name": "zero-contatti-persi-assistente",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Motore dell'assistente: conversazione, listino, agenda, avvisi, follow-up e report. Fornitori simulati.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "demo:listino": "python3 demo/crea_listino_demo.py",
+    "simula": "node demo/simulatore.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "read-excel-file": "^9.3.30"
+  }
+}
