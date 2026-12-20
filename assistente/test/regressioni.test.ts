@@ -148,3 +148,42 @@ test("dopo il tasto 1, un saluto non conta come errore", async () => {
   assert.match(await scrivi("Salve, sono interessato"), /Non trovo/);
   assert.notEqual(assistente.conversazioni.get(CLIENTE)?.fase, "venditore");
 });
+
+// ---------- Secondo giro di revisione ----------
+
+test("'non sono interessato' è un no, 'non mi dispiacerebbe' non lo è", () => {
+  assert.equal(siNo("non sono interessato"), false);
+  assert.equal(siNo("non ho auto da dare"), false);
+  assert.equal(siNo("non mi dispiacerebbe"), undefined);
+  assert.equal(siNo("non vedo perché no"), undefined);
+});
+
+test("domande normali non diventano STOP", () => {
+  assert.equal(comando("ha lo start stop?"), undefined);
+  assert.equal(comando("basta che sia diesel"), undefined);
+  assert.equal(comando("non mi mandate le foto?"), undefined);
+  assert.equal(comando("non mandatemi più messaggi"), "stop");
+  assert.equal(comando("basta"), "stop");
+});
+
+test("orari con abbreviazioni e accenti", () => {
+  assert.deepEqual([...leggiOrari("Lun-Giov 9-19")!.keys()], [1, 2, 3, 4]);
+  assert.deepEqual([...leggiOrari("Merc 9-13; Mart. 15-19")!.keys()].sort(), [2, 3]);
+  assert.equal(leggiOrari("Lunedí-Sabato 9-19")!.size, 6);
+  assert.equal(leggiOrari("domani 9-19"), undefined);
+});
+
+test("follow-up in fase visita senza orari liberi: passaggio al venditore, non un follow-up", async () => {
+  const { assistente, registro, scrivi, avanti } = prepara();
+  for (const m of ["la renegade", "no", "no", "Luca"]) await scrivi(m);
+  // l'agenda di Marco si riempie per tutti i giorni successivi
+  const agenda = (assistente as unknown as { d: { agenda: { creaVisita: (...a: unknown[]) => Promise<string> } } }).d.agenda;
+  const v = listinoProva().venditori[0];
+  await agenda.creaVisita(v, { inizio: new Date(Date.UTC(2026, 11, 21)), fine: new Date(Date.UTC(2027, 0, 31)) }, "pieno", "");
+  registro.svuota();
+  await avanti(3.25);
+  const testi = registro.uscite.filter((u) => u.tipo === "testo");
+  assert.equal(testi.length, 1);
+  assert.ok(testi[0].tipo === "testo" && !/Le riscrivo/.test(testi[0].testo) && /il venditore la contatta/.test(testi[0].testo));
+  assert.equal(assistente.eventi.filter((e) => e.tipo === "follow_up").length, 0);
+});

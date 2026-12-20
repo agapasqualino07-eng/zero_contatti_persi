@@ -430,17 +430,24 @@ export class Assistente {
     const h = partiRoma(ora).ora;
     if (h < 9 || h >= 20) return; // niente messaggi di sera o di notte: riprova al prossimo controllo
 
+    if (this.inFinestra(c, ora) && c.fase === "appuntamento") {
+      // gli orari proposti prima potrebbero essere passati: se ne propongono di nuovi
+      const out: string[] = [];
+      await this.versoAppuntamento(c, out);
+      if (c.fase !== "appuntamento") {
+        // niente orari liberi: il cliente è passato al venditore, il messaggio non è un follow-up
+        await this.rispondi(c, out.join("\n\n"));
+        return;
+      }
+      c.followUp++;
+      this.registra("follow_up", c.telefono, c.id, { numero: c.followUp });
+      await this.rispondi(c, M.followUp(out.join("\n\n")));
+      return;
+    }
     c.followUp++;
     this.registra("follow_up", c.telefono, c.id, { numero: c.followUp });
     if (this.inFinestra(c, ora)) {
-      if (c.fase === "appuntamento") {
-        // gli orari proposti prima potrebbero essere passati: se ne propongono di nuovi
-        const out: string[] = [];
-        await this.versoAppuntamento(c, out);
-        await this.rispondi(c, M.followUp(out.join("\n\n")));
-      } else {
-        await this.rispondi(c, M.followUp(this.domandaCorrente(c)));
-      }
+      await this.rispondi(c, M.followUp(this.domandaCorrente(c)));
     } else {
       await this.d.whatsapp.inviaTemplate(c.telefono, "ripresa_contatto", [this.d.concessionaria.nome]);
       this.dopoMessaggioBot(c, "template ripresa_contatto");

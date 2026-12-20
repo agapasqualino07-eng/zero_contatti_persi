@@ -27,7 +27,9 @@ await esegui(async () => {
   const m = /^(\d{4})-(\d{2})$/.exec(a.mese);
   if (!m || +m[2] < 1 || +m[2] > 12) throw new Error("--mese va scritto come aaaa-mm, per esempio 2027-02.");
   const conc = leggiConcessionaria(a.concessionaria);
-  const r = reportMensile(leggiEventi(a.eventi), +m[1], +m[2], conc.orariApertura);
+  const avvisi: string[] = [];
+  const r = reportMensile(leggiEventi(a.eventi, avvisi), +m[1], +m[2], conc.orariApertura);
+  for (const x of avvisi) console.warn(`! ${x}`);
   const audit = a.audit ? (JSON.parse(readFileSync(a.audit, "utf8")) as RisultatoAudit) : undefined;
   console.log(reportInTesto(r) + "\n");
   await salvaDocumento(reportHtml(r, conc, { autoVendute: numeroOpzione(a.vendute, "vendute"), audit }), a.uscita ?? `report-${a.mese}.html`, !!a.pdf);

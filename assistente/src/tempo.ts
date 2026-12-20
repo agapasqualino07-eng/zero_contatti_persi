@@ -52,18 +52,19 @@ const SIGLE: Record<string, number> = { dom: 0, lun: 1, mar: 2, mer: 3, gio: 4, 
  */
 export function leggiOrari(testo: string): OrarioSettimanale | undefined {
   const risultato: OrarioSettimanale = new Map();
-  for (const segmento of testo.toLowerCase().split(/[;\n]/)) {
+  const pulito = testo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  for (const segmento of pulito.split(/[;\n]/)) {
     const primaCifra = segmento.search(/\d/);
     if (primaCifra < 0) continue;
     const parteGiorni = segmento.slice(0, primaCifra);
     const parteOre = segmento.slice(primaCifra);
 
     const giorni = new Set<number>();
-    if (/(?<![a-zà-ù])(tutti i giorni|tutta la settimana|sempre)(?![a-zà-ù])/.test(parteGiorni)) {
+    if (/(?<![a-z])(tutti i giorni|tutta la settimana|sempre)(?![a-z])/.test(parteGiorni)) {
       for (let g = 0; g < 7; g++) giorni.add(g);
     }
     // Solo parole intere: "giorni" non è giovedì, "eventi" non è venerdì.
-    const reGiorni = /(?<![a-zà-ù])(lun|mar|mer|gio|ven|sab|dom)(?:[a-zì]*)(?![a-zà-ù])\s*(?:-\s*(lun|mar|mer|gio|ven|sab|dom)(?:[a-zì]*)(?![a-zà-ù]))?/g;
+    const reGiorni = /(?<![a-z])(lun|mar|mer|gio|ven|sab|dom)[a-z]*\.?(?![a-z])\s*(?:-\s*(lun|mar|mer|gio|ven|sab|dom)[a-z]*\.?(?![a-z]))?/g;
     for (const m of parteGiorni.matchAll(reGiorni)) {
       if (!giornoValido(m[0])) continue;
       const da = SIGLE[m[1]];
@@ -86,11 +87,16 @@ export function leggiOrari(testo: string): OrarioSettimanale | undefined {
   return risultato.size > 0 ? risultato : undefined;
 }
 
-/** Accetta "lun", "lunedì", "lunedi", "sab", "sabato"... ma non parole come "marmo" o "domani". */
+/**
+ * Accetta il nome del giorno o un suo inizio di almeno 3 lettere ("lun", "giov", "merc", "lunedi"),
+ * ma non parole che iniziano allo stesso modo ("marmo", "domani").
+ */
 function giornoValido(token: string): boolean {
-  const NOMI = ["lun", "lunedi", "lunedì", "mar", "martedi", "martedì", "mer", "mercoledi", "mercoledì", "gio", "giovedi", "giovedì",
-    "ven", "venerdi", "venerdì", "sab", "sabato", "dom", "domenica"];
-  return token.split("-").every((t) => NOMI.includes(t.trim().replace(/\.$/, "")));
+  const NOMI = ["lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato", "domenica"];
+  return token.split("-").every((t) => {
+    const x = t.trim().replace(/\.$/, "");
+    return x.length >= 3 && NOMI.some((nome) => nome.startsWith(x));
+  });
 }
 
 const sovrapposte = (a: Fascia, b: Fascia) => a.inizio < b.fine && b.inizio < a.fine;

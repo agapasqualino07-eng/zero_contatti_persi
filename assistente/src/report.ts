@@ -11,6 +11,8 @@ export type Report = {
   mese: string;
   chiamatePerse: number;
   hannoPremuto1: number;
+  /** Chiamate con tasto 1 che hanno aperto una conversazione (gli altri avevano già un venditore o una visita). */
+  conversazioniDaChiamata: number;
   conversazioniWhatsapp: number;
   clientiGestiti: number;
   /** Clienti che hanno ricevuto almeno un messaggio dall'assistente. */
@@ -75,6 +77,7 @@ export function reportMensile(eventi: Evento[], anno: number, mese: number, orar
     mese: `${anno}-${String(mese).padStart(2, "0")}`,
     chiamatePerse: chiamate.length,
     hannoPremuto1: chiamate.filter((e) => e.dettagli?.premuto1 === true).length,
+    conversazioniDaChiamata: delMese.filter((e) => e.tipo === "consenso" && String(e.dettagli?.metodo).includes("tasto 1")).length,
     conversazioniWhatsapp: scritti.length,
     clientiGestiti: conta("consenso"),
     clientiConRisposta: tempi.length,
@@ -132,7 +135,7 @@ ${tabella(["", "Audit (prima del servizio)", `Con il servizio, ${nomeMese}`], [
 
   const corpo = `
 ${riquadri([
-  { valore: n(r.clientiGestiti), etichetta: "Clienti a cui l'assistente ha risposto" },
+  { valore: n(r.clientiConRisposta), etichetta: "Clienti a cui l'assistente ha risposto" },
   { valore: durata(r.tempoMedioPrimaRispostaSec), etichetta: "Tempo medio di prima risposta", nota: r.tempoMassimoPrimaRispostaSec !== undefined ? `il più lento: ${durata(r.tempoMassimoPrimaRispostaSec)}` : undefined },
   { valore: n(r.appuntamenti), etichetta: "Visite fissate in agenda" },
   { valore: opz.autoVendute !== undefined ? n(opz.autoVendute) : "da indicare", etichetta: "Auto vendute a questi clienti", nota: "dichiarate dalla concessionaria" },
@@ -141,7 +144,8 @@ ${riquadri([
 <h2>Da dove arrivano i contatti</h2>
 ${tabella(["Voce", "Numero"], [
   ["Chiamate senza risposta deviate all'assistente", n(r.chiamatePerse)],
-  ["  di cui hanno premuto 1 e ricevuto WhatsApp", n(r.hannoPremuto1)],
+  ["  di cui hanno premuto 1 e ricevuto WhatsApp", n(r.conversazioniDaChiamata)],
+  ...(r.hannoPremuto1 > r.conversazioniDaChiamata ? [["  di cui hanno premuto 1 ma erano già seguiti da un venditore (avviso al venditore)", n(r.hannoPremuto1 - r.conversazioniDaChiamata)]] : []),
   ["  di cui non hanno premuto 1 (avviso al venditore)", n(r.chiamatePerse - r.hannoPremuto1)],
   ["Clienti che hanno scritto per primi su WhatsApp", n(r.conversazioniWhatsapp)],
   ...(r.fuoriOrario !== undefined ? [["Contatti arrivati a concessionaria chiusa", `${n(r.fuoriOrario)} (${pct(r.fuoriOrario, r.contattiTotali)})`]] : []),

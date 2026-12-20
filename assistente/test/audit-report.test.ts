@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { calcolaAudit, contattiDaEventi, leggiRegistroCsv, normalizzaNumero, auditHtml } from "../src/audit.ts";
@@ -117,4 +117,66 @@ test("archivio: gli eventi salvati si rileggono uguali", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ---------- Secondo giro di revisione ----------
+import { unisciFonti } from "../src/audit.ts";
+
+test("registro e chiamate deviate insieme: la stessa chiamata conta una volta", () => {
+  const { contatti } = leggiRegistroCsv("data;ora;numero;esito\n11/01/2027;21:00;3330000002;persa\n");
+  const deviate = [
+    { quando: dataRoma(2027, 1, 11, 21, 1), numero: "3330000002", canale: "chiamata" as const, direzione: "entrata" as const, risposta: false },
+    { quando: dataRoma(2027, 1, 11, 22, 0), numero: "3330000009", canale: "chiamata" as const, direzione: "entrata" as const, risposta: false },
+  ];
+  const tutti = unisciFonti(contatti, deviate);
+  assert.equal(tutti.length, 2);
+  assert.equal(calcolaAudit(tutti, { dal: dataRoma(2027, 1, 11, 12, 0), giorni: 14 }).chiamatePerse, 2);
+});
+
+test("WhatsApp senza risposte registrate: non verificabile e fuori dalla stima", () => {
+  const { contatti } = leggiRegistroCsv([
+    "data;ora;numero;direzione;esito;canale",
+    "11/01/2027;10:00;3330000001;entrata;persa;chiamata",
+    "11/01/2027;10:05;3330000001;uscita;risposta;chiamata",
+    "11/01/2027;11:00;3330000005;entrata;;whatsapp",
+  ].join("\n"));
+  const r = calcolaAudit(contatti, { dal: dataRoma(2027, 1, 11, 12, 0), giorni: 14 });
+  assert.equal(r.ricontattoWhatsapp.nonVerificabile, true);
+  assert.equal(r.stima.contattiPersiMese, 0);
+});
+
+test("registro con il solo tipo Ricevuta/Persa/Effettuata", () => {
+  const { contatti, avvisi } = leggiRegistroCsv("data;ora;numero;tipo\n11/01/2027;10:00;3331;Ricevuta\n11/01/2027;10:10;3332;Persa\n11/01/2027;10:20;3332;Effettuata\n");
+  assert.deepEqual(avvisi, []);
+  assert.deepEqual(contatti.map((c) => [c.direzione, c.risposta]), [["entrata", true], ["entrata", false], ["uscita", true]]);
+});
+
+test("durata dell'audit non valida: errore chiaro", () => {
+  assert.throws(() => calcolaAudit([], { dal: dataRoma(2027, 1, 11, 12, 0), giorni: 0 }), /da 1 a 90/);
+  assert.throws(() => calcolaAudit([], { dal: dataRoma(2027, 1, 11, 12, 0), giorni: 14.5 }), /da 1 a 90/);
+});
+
+test("file eventi con una riga rovinata: saltata con avviso", () => {
+  const dir = mkdtempSync(join(tmpdir(), "zcp-"));
+  try {
+    const f = join(dir, "eventi.jsonl");
+    aggiungiEvento(f, { quando: new Date("2027-01-11T10:00:00Z"), tipo: "stop", telefono: "+39 000" });
+    writeFileSync(f, '\n{"quando":"boh","tipo":"stop"}\n{"quando":"2027-01-11T1', { flag: "a" });
+    const avvisi: string[] = [];
+    assert.equal(leggiEventi(f, avvisi).length, 1);
+    assert.deepEqual(avvisi, ["Riga 3 del file eventi non leggibile: saltata.", "Riga 4 del file eventi non leggibile: saltata."]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("report: chi preme 1 ma ha già una visita non risulta come WhatsApp inviato", async () => {
+  const { assistente, scrivi } = prepara();
+  await assistente.chiamataPersa(CLIENTE, true);
+  for (const m of ["la renegade", "no", "no", "Luca", "1"]) await scrivi(m);
+  await assistente.chiamataPersa(CLIENTE, true);
+  const r = reportMensile(assistente.eventi, 2026, 12);
+  assert.equal(r.hannoPremuto1, 2);
+  assert.equal(r.conversazioniDaChiamata, 1);
+  assert.match(reportHtml(r, CONC), /erano già seguiti da un venditore/);
 });

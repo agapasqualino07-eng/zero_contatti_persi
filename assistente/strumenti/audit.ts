@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { leggiEventi } from "../src/archivio.ts";
 import { leggiConcessionaria } from "../src/config.ts";
-import { IPOTESI_PREDEFINITE, auditHtml, calcolaAudit, contattiDaEventi, leggiRegistroCsv, type Contatto } from "../src/audit.ts";
+import { IPOTESI_PREDEFINITE, auditHtml, calcolaAudit, contattiDaEventi, leggiRegistroCsv, unisciFonti, type Contatto } from "../src/audit.ts";
 import { dataRoma } from "../src/tempo.ts";
 import { argomenti, esegui, numeroOpzione, salvaDocumento, stampaAiuto } from "./comune.ts";
 
@@ -32,7 +32,7 @@ await esegui(async () => {
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(a.dal);
   if (!d) throw new Error("--dal va scritto come aaaa-mm-gg, per esempio 2027-01-11.");
   const conc = leggiConcessionaria(a.concessionaria);
-  const contatti: Contatto[] = [];
+  let contatti: Contatto[] = [];
   const fonti: string[] = [];
   let ricontattoVerificabile = false;
   if (a.chiamate) {
@@ -43,11 +43,15 @@ await esegui(async () => {
     fonti.push(`Registro delle chiamate della concessionaria (${c.length} righe lette${ricontattoVerificabile ? ", con le chiamate in uscita" : ", senza le chiamate in uscita"}).`);
   }
   if (a.eventi) {
-    const c = contattiDaEventi(leggiEventi(a.eventi));
-    contatti.push(...c);
-    fonti.push(`Chiamate senza risposta deviate al numero di Zero contatti persi (${c.length}), solo contate.`);
+    const avvisiEventi: string[] = [];
+    const deviate = contattiDaEventi(leggiEventi(a.eventi, avvisiEventi));
+    for (const x of avvisiEventi) console.warn(`! ${x}`);
+    const prima = contatti.length;
+    contatti = unisciFonti(contatti, deviate);
+    const aggiunte = contatti.length - prima;
+    fonti.push(`Chiamate senza risposta deviate al numero di Zero contatti persi (${deviate.length}), solo contate` +
+      (a.chiamate ? `: ${deviate.length - aggiunte} erano già nel registro e non sono state contate due volte.` : "."));
   }
-  contatti.sort((x, y) => x.quando.getTime() - y.quando.getTime());
   const ipotesi = {
     ...IPOTESI_PREDEFINITE,
     margine: numeroOpzione(a.margine, "margine") ?? IPOTESI_PREDEFINITE.margine,
@@ -61,7 +65,7 @@ await esegui(async () => {
   }
   const r = calcolaAudit(contatti, {
     dal: dataRoma(+d[1], +d[2], +d[3], 12, 0),
-    giorni: numeroOpzione(a.giorni, "giorni") ?? 14,
+    giorni: numeroOpzione(a.giorni, "giorni") ?? 14, // calcolaAudit accetta solo interi da 1 a 90
     orariApertura: conc.orariApertura,
     ipotesi,
     ricontattoVerificabile,

@@ -27,7 +27,11 @@ export function stampaAiuto(titolo: string, def: Record<string, string>) {
 
 export function numeroOpzione(v: string | undefined, nome: string): number | undefined {
   if (v === undefined) return undefined;
-  const x = Number(v.replace(",", "."));
+  const t = v.trim().replace(/€|\s/g, "");
+  // "1.800" e "1.800,50" all'italiana; "1800", "1800,5" e "1800.5" senza separatore delle migliaia.
+  let x = NaN;
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) x = Number(t.replace(/\./g, "").replace(",", "."));
+  else if (/^\d+([.,]\d+)?$/.test(t)) x = Number(t.replace(",", "."));
   if (!Number.isFinite(x) || x < 0) throw new Error(`--${nome} deve essere un numero, non «${v}».`);
   return x;
 }

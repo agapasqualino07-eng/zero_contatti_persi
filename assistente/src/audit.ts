@@ -89,20 +89,33 @@ export function leggiRegistroCsv(testo: string): { contatti: Contatto[]; avvisi:
       quando = leggiData(c[iData] ?? "", c[iOra] ?? "");
     }
     if (!quando) { avvisi.push(`Riga ${nr}: data o ora non leggibili, riga ignorata.`); return; }
-    const canale = /whats|wa|messagg/.test(normalizza(c[iCanale] ?? "")) ? "whatsapp" : "chiamata";
+    const canale = /whats|^wa$|messagg/.test(normalizza(c[iCanale] ?? "")) ? "whatsapp" : "chiamata";
     const dir = normalizza(c[iDir] ?? "");
-    const direzione = /uscit|effettuat|out|inviat/.test(dir) ? "uscita" : "entrata";
-    const esito = normalizza(c[iEsito] ?? "");
+    const direzione = /uscit|effettuat|^out|outgoing|inviat/.test(dir) ? "uscita" : "entrata";
+    // L'esito può stare nella sua colonna oppure nella colonna del tipo (Ricevuta / Persa / Effettuata).
+    const esito = normalizza(c[iEsito] ?? "") || dir;
     let risposta = true;
     if (canale === "chiamata" && direzione === "entrata") {
       if (/pers|non rispost|senza rispost|mancat|no answer|missed|occupat|segreteria/.test(esito)) risposta = false;
-      else if (/rispost|answered|ok|conclus/.test(esito)) risposta = true;
-      else { avvisi.push(`Riga ${nr}: esito «${c[iEsito] ?? ""}» non riconosciuto, contata come persa.`); risposta = false; }
+      else if (/rispost|answered|ricevut|received|^ok$|conclus/.test(esito)) risposta = true;
+      else { avvisi.push(`Riga ${nr}: esito «${c[iEsito] ?? c[iDir] ?? ""}» non riconosciuto, contata come persa.`); risposta = false; }
     }
     contatti.push({ quando, numero: normalizzaNumero(c[iNumero] ?? ""), canale, direzione, risposta });
   });
   contatti.sort((a, b) => a.quando.getTime() - b.quando.getTime());
   return { contatti, avvisi };
+}
+
+/**
+ * Unisce registro del concessionario e chiamate deviate. La stessa chiamata persa compare in tutti e due:
+ * una chiamata deviata viene scartata se nel registro c'è una chiamata persa dello stesso numero entro 3 minuti.
+ */
+export function unisciFonti(registro: Contatto[], deviate: Contatto[]): Contatto[] {
+  const FINESTRA = 3 * 60_000;
+  const extra = deviate.filter((d) => !registro.some((r) =>
+    r.canale === "chiamata" && r.direzione === "entrata" && !r.risposta && r.numero === d.numero &&
+    Math.abs(r.quando.getTime() - d.quando.getTime()) <= FINESTRA));
+  return [...registro, ...extra].sort((a, b) => a.quando.getTime() - b.quando.getTime());
 }
 
 /** Chiamate deviate al nostro numero durante l'audit: per definizione nessuno ha risposto. */
@@ -187,6 +200,7 @@ export function calcolaAudit(
   contatti: Contatto[],
   opz: { dal: Date; giorni: number; orariApertura?: string; ipotesi?: Ipotesi; ricontattoVerificabile?: boolean },
 ): RisultatoAudit {
+  if (!Number.isInteger(opz.giorni) || opz.giorni < 1 || opz.giorni > 90) throw new Error("La durata dell'audit va da 1 a 90 giorni interi.");
   const ipotesi = opz.ipotesi ?? IPOTESI_PREDEFINITE;
   const p0 = partiRoma(opz.dal);
   const inizio = dataRoma(p0.anno, p0.mese, p0.giorno, 0, 0);
@@ -195,6 +209,8 @@ export function calcolaAudit(
   // Il registro può avere uscite anche dopo la fine del periodo: contano come ricontatto.
   const tutti = contatti.filter((c) => c.quando >= inizio);
   const verificabile = opz.ricontattoVerificabile ?? contatti.some((c) => c.direzione === "uscita");
+  // Per WhatsApp le risposte si vedono solo se il registro contiene i messaggi in uscita.
+  const waVerificabile = contatti.some((c) => c.canale === "whatsapp" && c.direzione === "uscita");
 
   const entrata = nel.filter((c) => c.canale === "chiamata" && c.direzione === "entrata");
   const perse = entrata.filter((c) => !c.risposta);
@@ -229,8 +245,10 @@ export function calcolaAudit(
   }
 
   const ricontattoChiamate = calcolaRicontatto(primePerse, tutti, verificabile);
-  // Stima prudente: solo i clienti mai ricontattati (se il dato non c'è, tutti i numeri persi).
-  const daRecuperare = verificabile ? ricontattoChiamate.mai + calcolaRicontatto(primiWa, tutti, true).mai : primePerse.size;
+  const ricontattoWhatsapp = calcolaRicontatto(primiWa, tutti, waVerificabile);
+  // Stima prudente: solo i clienti mai ricontattati (se il dato non c'è, tutti i numeri persi al telefono).
+  // I messaggi WhatsApp entrano nella stima solo se si vedono anche le risposte.
+  const daRecuperare = (verificabile ? ricontattoChiamate.mai : primePerse.size) + (waVerificabile ? ricontattoWhatsapp.mai : 0);
   const contattiPersiMese = (daRecuperare * 30) / opz.giorni;
   const autoMese = contattiPersiMese * (ipotesi.appuntamentoPct / 100) * (ipotesi.presentazionePct / 100) * (ipotesi.acquistoPct / 100);
 
@@ -254,7 +272,7 @@ export function calcolaAudit(
     ricontattoChiamate,
     whatsappMessaggi: wa.length,
     whatsappNumeri: primiWa.size,
-    ricontattoWhatsapp: calcolaRicontatto(primiWa, tutti, true),
+    ricontattoWhatsapp,
     persePerGiorno,
     persePerGiornoSettimana,
     persePerFascia,
@@ -291,6 +309,7 @@ export function auditHtml(r: RisultatoAudit, conc: Concessionaria, opz: { conEle
   const periodo = `dal ${g}/${m}/${a} al ${fineP.giorno}/${fineP.mese}/${fineP.anno} (${r.giorni} giorni)`;
   const s = r.stima;
   const ip = s.ipotesi;
+  if (!Number.isInteger(r.giorni) || r.giorni < 1) throw new Error("La durata dell'audit deve essere di almeno 1 giorno.");
   const corpo = `
 ${riquadri([
   { valore: n(r.chiamateEntrata), etichetta: "Chiamate ricevute" },
