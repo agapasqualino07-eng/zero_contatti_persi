@@ -11,7 +11,10 @@
     "demo:listino": "python3 demo/crea_listino_demo.py",
     "simula": "node demo/simulatore.ts",
     "test": "node --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "report": "node strumenti/report.ts",
+    "audit": "node strumenti/audit.ts",
+    "demo:dati": "node demo/crea-dati-demo.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

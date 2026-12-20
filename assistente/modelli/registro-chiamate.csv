@@ -1,0 +1,7 @@
+data;ora;numero;direzione;esito;canale
+11/01/2027;09:42;+39 000 1111111;entrata;risposta;chiamata
+11/01/2027;13:15;+39 000 2222222;entrata;persa;chiamata
+11/01/2027;16:03;+39 000 2222222;uscita;risposta;chiamata
+11/01/2027;21:30;+39 000 3333333;entrata;persa;chiamata
+12/01/2027;08:10;+39 000 4444444;entrata;;whatsapp
+12/01/2027;09:35;+39 000 4444444;uscita;;whatsapp

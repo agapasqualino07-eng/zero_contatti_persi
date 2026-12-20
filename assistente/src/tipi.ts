@@ -37,6 +37,8 @@ export type Concessionaria = {
   indirizzo: string;
   /** Durata della visita in minuti. */
   durataVisitaMin: number;
+  /** Orari di apertura, es. "Lun-Ven 9-13, 15-19; Sab 9-13". Servono per dire quanti contatti arrivano a banco chiuso. */
+  orariApertura?: string;
 };
 
 export type Fase =

@@ -49,6 +49,13 @@ export type Dipendenze = {
   agenda: Agenda;
   avvisi: Avvisi;
   adesso?: () => Date;
+  /** Chiamato a ogni evento registrato (es. per salvarlo su file o database). */
+  suEvento?: (e: Evento) => void;
+  /**
+   * "audit": periodo di prova di 14 giorni. Le chiamate deviate vengono solo contate:
+   * nessun messaggio al cliente, nessun avviso al venditore.
+   */
+  modalita?: "attivo" | "audit";
 };
 
 export class Assistente {
@@ -74,6 +81,10 @@ export class Assistente {
 
   /** Chiamata senza risposta deviata al numero virtuale. `premuto1` = il cliente ha dato il consenso. */
   async chiamataPersa(telefono: string, premuto1: boolean) {
+    if (this.d.modalita === "audit") {
+      this.registra("chiamata_persa", telefono, undefined, { premuto1: false, audit: true });
+      return;
+    }
     this.registra("chiamata_persa", telefono, undefined, { premuto1 });
     if (!premuto1) {
       await this.d.avvisi.avvisaVenditore(this.venditoreDiTurno(), `Chiamata persa da ${telefono}. Non ha chiesto di essere ricontattato su WhatsApp: richiamalo tu.`);
@@ -96,6 +107,7 @@ export class Assistente {
 
   /** Messaggio WhatsApp in arrivo dal cliente. */
   async messaggioCliente(telefono: string, testo: string, nomeProfilo?: string) {
+    if (this.d.modalita === "audit") return; // durante l'audit WhatsApp resta al concessionario
     let c = this.conversazioni.get(telefono);
     const nuova = !c;
     if (!c) {
@@ -354,7 +366,10 @@ export class Assistente {
     const idEvento = await this.d.agenda.creaVisita(v, fascia, `Visita: ${c.nome ?? c.telefono}`, this.riepilogo(c, fascia));
     c.appuntamento = { ...fascia, venditore: v.nome, idEvento };
     c.fase = "confermato";
-    this.registra("appuntamento", c.telefono, c.id, { inizio: fascia.inizio.toISOString(), venditore: v.nome });
+    const a = c.autoScelta ? this.auto(c.autoScelta) : undefined;
+    this.registra("appuntamento", c.telefono, c.id, {
+      inizio: fascia.inizio.toISOString(), venditore: v.nome, nome: c.nome ?? "", auto: a ? descriviAuto(a) : "",
+    });
 
     // Promemoria il giorno prima alle 18, se c'è tempo.
     const p = partiRoma(fascia.inizio);
@@ -529,6 +544,8 @@ export class Assistente {
   }
 
   private registra(tipo: TipoEvento, telefono: string, conversazione?: string, dettagli?: Evento["dettagli"]) {
-    this.eventi.push({ quando: this.adesso, tipo, telefono, conversazione, dettagli });
+    const e: Evento = { quando: this.adesso, tipo, telefono, conversazione, dettagli };
+    this.eventi.push(e);
+    this.d.suEvento?.(e);
   }
 }

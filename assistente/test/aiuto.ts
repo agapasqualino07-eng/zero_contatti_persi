@@ -39,7 +39,7 @@ export function listinoProva(orariMarco = "Lun-Sab 9:00-13:00, 15:30-19:30"): Li
 export const CLIENTE = "+39 000 1234567";
 
 /** Crea un assistente con orologio fermo su un orario di Roma (default: lunedì 21/12/2026 alle 10:00). */
-export function prepara(opz: { listino?: Listino; ora?: Date; occupato?: Record<string, Fascia[]> } = {}) {
+export function prepara(opz: { listino?: Listino; ora?: Date; occupato?: Record<string, Fascia[]>; modalita?: "attivo" | "audit" } = {}) {
   const orologio = { ora: opz.ora ?? dataRoma(2026, 12, 21, 10, 0) };
   const registro = new Registro();
   const assistente = new Assistente({
@@ -49,6 +49,7 @@ export function prepara(opz: { listino?: Listino; ora?: Date; occupato?: Record<
     agenda: agendaFinta(registro, opz.occupato),
     avvisi: avvisiFinti(registro),
     adesso: () => orologio.ora,
+    modalita: opz.modalita,
   });
   const avanti = async (ore: number, passoMin = 15) => {
     const fine = orologio.ora.getTime() + ore * 3_600_000;

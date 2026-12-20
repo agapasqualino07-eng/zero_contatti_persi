@@ -10,6 +10,9 @@ npm install
 npm run demo:listino     # crea demo/listino-demo.xlsx con auto inventate (serve python3 + openpyxl)
 npm run simula           # prova la conversazione dal terminale, come se fossi il cliente
 npm run simula -- percorso/del/listino.xlsx
+npm run demo:dati        # registro chiamate e un mese di eventi inventati, per provare audit e report
+npm run audit -- --aiuto # audit di 14 giorni (vedi docs/AUDIT-E-REPORT.md)
+npm run report -- --aiuto # report mensile per il concessionario
 npm test                 # test automatici
 npm run typecheck
 ```
@@ -25,7 +28,12 @@ Nel simulatore: `/chiama` (chiamata persa, il cliente preme 1), `/chiama-no`, `/
 | `src/listino.ts` | Lettura dell'Excel del parco auto e ricerca delle auto. Le note interne non vengono lette |
 | `src/tempo.ts` | Fuso di Roma, lettura di "Giorni e orari" dei venditori, scelta di due orari liberi |
 | `src/porte.ts` | Interfacce verso WhatsApp, agenda e avvisi, più le versioni finte |
-| `src/report.ts` | Report mensile dal registro degli eventi |
+| `src/report.ts` | Report mensile dal registro degli eventi, in testo e in HTML stampabile |
+| `src/audit.ts` | Audit di 14 giorni: lettura del registro chiamate (CSV), calcoli, documento |
+| `src/documento.ts` | Impaginazione comune dei documenti (riquadri, tabelle, grafici a barre) |
+| `src/archivio.ts`, `src/config.ts` | Eventi su file (JSONL) e configurazione della concessionaria (JSON) |
+| `strumenti/` | Comandi `npm run audit` e `npm run report` (HTML e, con `--pdf`, PDF) |
+| `modelli/registro-chiamate.csv` | Modello del registro chiamate da chiedere al concessionario per l'audit |
 | `demo/` | Listino di prova e simulatore da terminale |
 | `test/` | Test automatici, compresi i casi limite |
 
@@ -43,5 +51,5 @@ Nel simulatore: `/chiama` (chiamata persa, il cliente preme 1), `/chiama-no`, `/
 ## Cosa manca (richiede scelte o account)
 
 - Adattatori reali: numero virtuale con "premi 1", WhatsApp Business Platform, Google Calendar, avvisi ai venditori.
-- Server con i webhook e un database in UE al posto della memoria (oggi alla chiusura del programma i dati si perdono).
+- Server con i webhook e un database in UE. Oggi lo stato delle conversazioni sta in memoria: gli eventi si possono salvare su file (JSONL) per i report, ma le conversazioni in corso si perdono se il programma si chiude.
 - Comprensione del linguaggio con un modello Claude: oggi il bot capisce con regole semplici (marca e modello, sì/no, numeri). Il modello va usato solo per estrarre questi dati dal testo libero: prezzi e risposte restano quelli del listino e di `messaggi.ts`.

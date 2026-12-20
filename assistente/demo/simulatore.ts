@@ -3,14 +3,16 @@
 //      npm run simula -- mio.xlsx
 import { createInterface } from "node:readline/promises";
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { Assistente } from "../src/assistente.ts";
+import { aggiungiEvento } from "../src/archivio.ts";
 import { leggiListino } from "../src/listino.ts";
 import { testoTemplate } from "../src/messaggi.ts";
 import { Registro, agendaFinta, avvisiFinti, whatsappFinto, type Uscita } from "../src/porte.ts";
 import { reportInTesto, reportMensile } from "../src/report.ts";
 import { descriviData, partiRoma } from "../src/tempo.ts";
 
-const percorso = process.argv[2] ?? new URL("./listino-demo.xlsx", import.meta.url).pathname;
+const percorso = process.argv[2] ?? fileURLToPath(new URL("./listino-demo.xlsx", import.meta.url));
 if (!existsSync(percorso)) {
   console.error(`File non trovato: ${percorso}\nCrea il listino di prova con: npm run demo:listino`);
   process.exit(1);
@@ -34,6 +36,8 @@ const assistente = new Assistente({
   agenda: agendaFinta(registro),
   avvisi: avvisiFinti(registro),
   adesso: () => orologio,
+  // Gli eventi finiscono qui: poi puoi provare il report con npm run report -- --eventi dati/eventi-simulatore.jsonl ...
+  suEvento: (e) => aggiungiEvento(fileURLToPath(new URL("../dati/eventi-simulatore.jsonl", import.meta.url)), e),
 });
 
 const CLIENTE = "+39 000 1234567";
