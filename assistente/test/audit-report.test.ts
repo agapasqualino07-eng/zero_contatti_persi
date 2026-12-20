@@ -223,3 +223,17 @@ test("senza chiamate in uscita l'elenco da richiamare mostra tutti i persi, con 
   assert.equal(r.numeriDaRichiamare.length, 2);
   assert.match(auditHtml(r, CONC, { conElenco: true, fonti: [] }), /alcuni potrebbero essere già stati richiamati/);
 });
+
+test("senza uscite, chi ha richiamato e trovato risposta non è da richiamare; report separa i non interessati", async () => {
+  const { contatti } = leggiRegistroCsv("data;ora;numero;esito\n11/01/2027;10:00;3330000001;persa\n11/01/2027;11:00;3330000001;risposta\n11/01/2027;12:00;3330000002;persa\n");
+  const r = calcolaAudit(contatti, { dal: dataRoma(2027, 1, 11, 12, 0), giorni: 14 });
+  assert.deepEqual(r.numeriDaRichiamare.map((x) => x.numero), ["3330000002"]);
+
+  const { assistente, scrivi, avanti } = prepara();
+  await scrivi("la golf");
+  await avanti(30);
+  await scrivi("no grazie");
+  const m = reportMensile(assistente.eventi, 2026, 12);
+  assert.equal(m.passaggiAlVenditore, 0);
+  assert.equal(m.nonPiuInteressati, 1);
+});

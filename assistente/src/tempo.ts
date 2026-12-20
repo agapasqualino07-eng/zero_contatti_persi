@@ -70,10 +70,7 @@ const SIGLE: Record<string, number> = { dom: 0, lun: 1, mar: 2, mer: 3, gio: 4, 
  */
 export function leggiOrari(testo: string): OrarioSettimanale | undefined {
   const risultato: OrarioSettimanale = new Map();
-  // "Lun-Ven 9-13, 15-19, Sab 9-13": una virgola dopo un orario e prima di un giorno apre un nuovo gruppo
-  // ("Lun, Mer, Ven 9-13" invece resta un gruppo solo)
-  const pulito = senzaAccenti(testo).replace(/(?<=\d)\s*,\s*(?=(lun|mar|mer|gio|ven|sab|dom|tutti))/g, ";");
-  for (const segmento of pulito.split(/[;\n]/)) {
+  for (const segmento of gruppiDiGiorni(senzaAccenti(testo))) {
     const primaCifra = segmento.search(/\d/);
     if (primaCifra < 0) continue;
     const parteGiorni = segmento.slice(0, primaCifra);
@@ -124,6 +121,30 @@ export function aperto(orario: OrarioSettimanale, d: Date): boolean {
   const p = partiRoma(d);
   const m = p.ora * 60 + p.minuto;
   return (orario.get(p.giornoSettimana) ?? []).some(([a, b]) => m >= a && m < b);
+}
+
+/**
+ * Divide il testo in gruppi "giorni + orari". Una virgola seguita da un giorno apre un gruppo nuovo
+ * se il gruppo corrente ha già i suoi orari o è un giorno di chiusura:
+ * "Lun-Ven 9-13, 15-19, Sab 9-13" -> 2 gruppi; "Lun chiuso, Mar-Sab 9-19" -> 2 gruppi (il primo senza orari, ignorato);
+ * "Lun, Mer, Ven 9-13" -> 1 gruppo.
+ */
+function gruppiDiGiorni(testo: string): string[] {
+  const gruppi: string[] = [];
+  for (const blocco of testo.split(/[;\n]/)) {
+    let corrente = "";
+    for (const parte of blocco.split(",")) {
+      const iniziaConGiorno = /^\s*(lun|mar|mer|gio|ven|sab|dom|tutti)/.test(parte);
+      if (corrente && iniziaConGiorno && (/\d/.test(corrente) || /chius/.test(corrente))) {
+        gruppi.push(corrente);
+        corrente = parte;
+      } else {
+        corrente = corrente ? `${corrente},${parte}` : parte;
+      }
+    }
+    if (corrente) gruppi.push(corrente);
+  }
+  return gruppi;
 }
 
 const sovrapposte = (a: Fascia, b: Fascia) => a.inizio < b.fine && b.inizio < a.fine;

@@ -168,20 +168,23 @@ export class Assistente {
       // Il template chiedeva "se le interessa ancora, mi risponda". Solo un sì o un no "nudi" rispondono al template:
       // qualsiasi altro messaggio (un'auto, un nome, una domanda) si gestisce come sempre.
       c.attesaRipresa = false;
-      const nudo = parole(testo).every((w) => PAROLE_DI_RIPRESA.has(w));
-      const r = nudo ? siNo(testo) : undefined;
-      const domandaSiNo = c.fase === "permuta" || c.fase === "finanziamento";
-      if (r === true) {
-        await this.richiedi(c, risposte);
-        if (risposte.length > 0) await this.rispondi(c, risposte.join("\n\n"));
-        return;
+      const p = parole(testo);
+      if (p.length > 0 && p.every((w) => PAROLE_DI_RIPRESA.has(w))) {
+        const noSecco = /^(no|no grazie|grazie no)$/.test(normalizza(testo));
+        const domandaSiNo = c.fase === "permuta" || c.fase === "finanziamento";
+        if (noSecco && domandaSiNo) {
+          // un "no" secco a una domanda sì/no (permuta, finanziamento) è la risposta alla domanda: si prosegue sotto
+        } else if (noSecco || p.some((w) => ["non", "no", "niente", "nulla"].includes(w))) {
+          // "non mi interessa più": lo si dice al venditore, che decide se richiamarlo
+          await this.passaAlVenditore(c, "non_interessato");
+          return;
+        } else {
+          // "sì", "mi interessa ancora", "ok": si ripete la domanda in sospeso
+          await this.richiedi(c, risposte);
+          if (risposte.length > 0) await this.rispondi(c, risposte.join("\n\n"));
+          return;
+        }
       }
-      if (r === false && !domandaSiNo) {
-        // non è più interessato: lo si dice al venditore, che decide se richiamarlo
-        await this.passaAlVenditore(c, "non_interessato");
-        return;
-      }
-      // un "no" a una domanda sì/no (permuta, finanziamento) è la risposta alla domanda
     }
     await this.avanza(c, testo, risposte, primoMessaggio);
     if (risposte.length > 0) await this.rispondi(c, risposte.join("\n\n"));

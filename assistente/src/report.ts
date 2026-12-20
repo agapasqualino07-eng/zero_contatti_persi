@@ -21,6 +21,8 @@ export type Report = {
   tempoMassimoPrimaRispostaSec?: number;
   appuntamenti: number;
   passaggiAlVenditore: number;
+  /** Clienti che al messaggio di ripresa hanno detto di non essere più interessati (avvisato il venditore). */
+  nonPiuInteressati: number;
   richiestePersona: number;
   stop: number;
   followUp: number;
@@ -91,7 +93,8 @@ export function reportMensile(eventi: Evento[], anno: number, mese: number, orar
     tempoMedioPrimaRispostaSec: tempi.length ? Math.round(tempi.reduce((a, b) => a + b, 0) / tempi.length) : undefined,
     tempoMassimoPrimaRispostaSec: tempi.length ? Math.round(Math.max(...tempi)) : undefined,
     appuntamenti: conta("appuntamento"),
-    passaggiAlVenditore: conta("passaggio_venditore"),
+    passaggiAlVenditore: delMese.filter((e) => e.tipo === "passaggio_venditore" && e.dettagli?.motivo !== "non_interessato").length,
+    nonPiuInteressati: delMese.filter((e) => e.tipo === "passaggio_venditore" && e.dettagli?.motivo === "non_interessato").length,
     richiestePersona: conta("persona"),
     stop: conta("stop"),
     followUp: conta("follow_up"),
@@ -111,6 +114,7 @@ export function reportInTesto(r: Report): string {
     `Tempo medio di prima risposta: ${durata(r.tempoMedioPrimaRispostaSec)}`,
     `Visite fissate: ${r.appuntamenti}`,
     `Passati al venditore: ${r.passaggiAlVenditore} (di cui ${r.richiestePersona} con PERSONA)`,
+    `Non più interessati: ${r.nonPiuInteressati}`,
     `Hanno scritto STOP: ${r.stop}`,
     `Follow-up inviati: ${r.followUp}`,
     "Le auto vendute le dichiari tu: non le ricaviamo dalle conversazioni.",
@@ -158,6 +162,7 @@ ${tabella(["Voce", "Numero"], [
   ["Passati a un venditore", n(r.passaggiAlVenditore)],
   ["  di cui perché il cliente ha chiesto una persona", n(r.richiestePersona)],
   ["Messaggi di ripresa inviati a chi non rispondeva (massimo 3 a cliente)", n(r.followUp)],
+  ["Hanno risposto di non essere più interessati (avvisato il venditore)", n(r.nonPiuInteressati)],
   ["Clienti che hanno chiesto di non ricevere messaggi (STOP)", n(r.stop)],
 ], [1])}
 

@@ -301,3 +301,28 @@ test("permuta: 'Panda 2012' è un'auto", async () => {
   await scrivi("Panda 2012");
   assert.equal(assistente.conversazione(CLIENTE)?.permutaDettagli, "Panda 2012");
 });
+
+// ---------- Quinto giro di revisione ----------
+
+test("ripresa: 'non mi interessa più' passa al venditore anche durante la permuta, 'mi interessa ancora' ripete", async () => {
+  const a = prepara();
+  await a.scrivi("la renegade");
+  await a.avanti(30);
+  await a.scrivi("non mi interessa più");
+  assert.equal(a.assistente.conversazione(CLIENTE)?.fase, "venditore");
+  assert.equal(a.assistente.conversazione(CLIENTE)?.permuta, undefined);
+  const b = prepara();
+  for (const m of ["la renegade", "no", "no"]) await b.scrivi(m);
+  await b.avanti(30);
+  assert.match(await b.scrivi("mi interessa ancora"), /Come si chiama/);
+  assert.equal(b.assistente.conversazione(CLIENTE)?.nome, undefined);
+});
+
+test("orari con giorni di chiusura e parole tra orario e virgola", () => {
+  const a = leggiOrari("Lun chiuso, Mar-Sab 9-19")!;
+  assert.deepEqual([...a.keys()].sort(), [2, 3, 4, 5, 6]);
+  const b = leggiOrari("Lun-Ven 9-19 continuato, Sab 9-13")!;
+  assert.deepEqual(b.get(1), [[540, 1140]]);
+  assert.deepEqual(b.get(6), [[540, 780]]);
+  assert.deepEqual([...leggiOrari("Lun, Mer, Ven 9-13")!.keys()].sort(), [1, 3, 5]);
+});

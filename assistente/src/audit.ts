@@ -266,8 +266,9 @@ export function calcolaAudit(
   const contattiPersiMese = (daRecuperare * 30) / opz.giorni;
   const autoMese = contattiPersiMese * (ipotesi.appuntamentoPct / 100) * (ipotesi.presentazionePct / 100) * (ipotesi.acquistoPct / 100);
 
-  // Senza chiamate in uscita non si sa chi è stato richiamato: si elencano tutti i numeri persi (il documento lo dice).
-  const numeriDaRichiamare = (verificabile ? maiRicontattati : [...primePerse.keys()])
+  // Senza chiamate in uscita si escludono comunque i clienti che hanno richiamato e trovato risposta;
+  // il documento avvisa che alcuni potrebbero essere già stati richiamati.
+  const numeriDaRichiamare = maiRicontattati
     .map((numero) => ({ numero, primaChiamata: dataBreve(primePerse.get(numero)!), tentativi: tentativi.get(numero) ?? 1 }));
 
   return {
