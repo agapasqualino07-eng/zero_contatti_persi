@@ -49,6 +49,9 @@ export const M = {
     return `Ho trovato più auto:\n${righe.join("\n")}\n${altre ? "Ne ho anche altre: se non è tra queste mi scriva modello e anno.\n" : ""}Quale le interessa? Risponda con il numero.`;
   },
 
+  nonPiuDisponibile: "Questa auto nel frattempo non è più disponibile. Le cerco un'altra auto? Mi scriva marca e modello.",
+  orarioPassato: "Quell'orario ormai è passato. Le propongo orari nuovi.",
+
   chiediPermuta: "Ha un'auto da dare in permuta? Se sì, mi scriva marca, modello, anno e chilometri.",
   chiediDettagliPermuta: "Mi scrive marca, modello, anno e chilometri dell'auto da dare in permuta?",
   permutaRegistrata: "Grazie. La valutazione la fa il venditore vedendo l'auto.",

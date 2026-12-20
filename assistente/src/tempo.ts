@@ -59,8 +59,13 @@ export function leggiOrari(testo: string): OrarioSettimanale | undefined {
     const parteOre = segmento.slice(primaCifra);
 
     const giorni = new Set<number>();
-    const reGiorni = /(lun|mar|mer|gio|ven|sab|dom)[a-zì]*\s*(?:-\s*(lun|mar|mer|gio|ven|sab|dom)[a-zì]*)?/g;
+    if (/(?<![a-zà-ù])(tutti i giorni|tutta la settimana|sempre)(?![a-zà-ù])/.test(parteGiorni)) {
+      for (let g = 0; g < 7; g++) giorni.add(g);
+    }
+    // Solo parole intere: "giorni" non è giovedì, "eventi" non è venerdì.
+    const reGiorni = /(?<![a-zà-ù])(lun|mar|mer|gio|ven|sab|dom)(?:[a-zì]*)(?![a-zà-ù])\s*(?:-\s*(lun|mar|mer|gio|ven|sab|dom)(?:[a-zì]*)(?![a-zà-ù]))?/g;
     for (const m of parteGiorni.matchAll(reGiorni)) {
+      if (!giornoValido(m[0])) continue;
       const da = SIGLE[m[1]];
       const a = m[2] ? SIGLE[m[2]] : da;
       for (let g = da; ; g = (g + 1) % 7) {
@@ -79,6 +84,13 @@ export function leggiOrari(testo: string): OrarioSettimanale | undefined {
     for (const g of giorni) risultato.set(g, [...(risultato.get(g) ?? []), ...fasce]);
   }
   return risultato.size > 0 ? risultato : undefined;
+}
+
+/** Accetta "lun", "lunedì", "lunedi", "sab", "sabato"... ma non parole come "marmo" o "domani". */
+function giornoValido(token: string): boolean {
+  const NOMI = ["lun", "lunedi", "lunedì", "mar", "martedi", "martedì", "mer", "mercoledi", "mercoledì", "gio", "giovedi", "giovedì",
+    "ven", "venerdi", "venerdì", "sab", "sabato", "dom", "domenica"];
+  return token.split("-").every((t) => NOMI.includes(t.trim().replace(/\.$/, "")));
 }
 
 const sovrapposte = (a: Fascia, b: Fascia) => a.inizio < b.fine && b.inizio < a.fine;

@@ -10,9 +10,11 @@ const testo = (c: Cella) => (c === null || c === undefined ? "" : String(c).trim
 
 function numero(c: Cella): number | undefined {
   if (typeof c === "number") return Number.isFinite(c) ? c : undefined;
-  const t = testo(c).replace(/€|eur|km|\s/gi, "");
+  const t = testo(c).replace(/€|euro|eur|km|\s/gi, "");
   if (!t) return undefined;
-  // "12.900" o "12.900,50" all'italiana
+  // Solo formati non ambigui: "12900", "12900,50", "12.900", "12.900,50".
+  // "12,900" o "12900.50" non si capiscono con certezza: meglio non leggerli che dire un prezzo sbagliato.
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)(,\d{1,2})?$/.test(t)) return undefined;
   const n = Number(t.replace(/\./g, "").replace(",", "."));
   return Number.isFinite(n) ? n : undefined;
 }
@@ -62,6 +64,7 @@ export function listinoDaRighe(righeAuto: Cella[][], righeVenditori: Cella[][]):
   }
 
   const auto: Auto[] = [];
+  const codiciVisti = new Set<string>();
   ra.forEach((r, i) => {
     const riga = i + 2;
     const codice = testo(r[ca.codice]) || `riga-${riga}`;
@@ -69,13 +72,18 @@ export function listinoDaRighe(righeAuto: Cella[][], righeVenditori: Cella[][]):
     const modello = testo(r[ca.modello]);
     if (eEsempio(codice)) return;
     if (!marca && !modello) return; // riga vuota
+    if (codiciVisti.has(codice)) {
+      avvisi.push(`Riga ${riga} (${marca} ${modello}): il codice «${codice}» è già usato da un'altra auto, questa riga viene ignorata.`);
+      return;
+    }
+    codiciVisti.add(codice);
     const stato = STATI.find((s) => normalizza(s) === normalizza(testo(r[ca.stato])));
     if (!stato) {
       avvisi.push(`Riga ${riga} (${marca} ${modello}): stato mancante o non valido, l'auto non viene proposta.`);
       return;
     }
     const prezzo = ca.prezzo >= 0 ? numero(r[ca.prezzo]) : undefined;
-    if (ca.prezzo >= 0 && testo(r[ca.prezzo]) && prezzo === undefined) {
+    if (ca.prezzo >= 0 && testo(r[ca.prezzo]) && (prezzo === undefined || prezzo <= 0)) {
       avvisi.push(`Riga ${riga} (${marca} ${modello}): prezzo non leggibile, l'assistente non lo comunica.`);
     }
     const venditore = testo(r[ca.venditore]);
@@ -118,13 +126,30 @@ export function descriviAuto(a: Auto): string {
  * Cerca nel listino le auto citate dal cliente. Conta solo marca e modello scritti nel file:
  * se il cliente scrive "una Golf", trova le Golf; se scrive "Volkswagen", trova tutte le Volkswagen.
  */
+/**
+ * Modelli che sono anche parole comuni o nomi di persona: valgono solo se il cliente scrive anche la marca.
+ * ("che tipo di garanzia date?" non è una richiesta per la Fiat Tipo)
+ */
+const MODELLI_AMBIGUI = new Set([
+  "tipo", "punto", "idea", "uno", "ka", "up", "one", "giulia", "giulietta", "musa", "delta", "nuova", "life", "street",
+  "city", "space", "move", "sport", "classe", "serie",
+]);
+/** In italiano le auto sono al femminile: "la Punto", "una Tipo". */
+const ARTICOLI_AUTO = "(la|una|sulla|della|alla|nella|quella|questa|vostra|sua)";
+
 export function cercaAuto(listino: Listino, messaggio: string): Auto[] {
   const msg = ` ${normalizza(messaggio)} `;
   const contiene = (s: string) => {
     const n = normalizza(s);
     return n.length > 0 && msg.includes(` ${n} `);
   };
-  const perModello = listino.auto.filter((a) => contiene(a.modello));
+  const modelloValido = (a: Auto) => {
+    const m = normalizza(a.modello);
+    if (!contiene(a.modello)) return false;
+    if (!(MODELLI_AMBIGUI.has(m) || m.length <= 2)) return true;
+    return contiene(a.marca) || new RegExp(` ${ARTICOLI_AUTO} ${m} `).test(msg);
+  };
+  const perModello = listino.auto.filter(modelloValido);
   const conMarca = perModello.filter((a) => contiene(a.marca));
   const trovate = perModello.length > 0
     ? (conMarca.length > 0 ? conMarca : perModello)

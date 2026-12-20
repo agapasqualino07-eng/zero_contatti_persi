@@ -14,16 +14,19 @@ export function parole(s: string): string[] {
   return n ? n.split(" ") : [];
 }
 
-const SI = new Set(["si", "certo", "ok", "okay", "esatto", "volentieri", "sicuro", "sicuramente", "ovvio", "magari", "yes", "va", "bene"]);
-const NO = new Set(["no", "nessuna", "nessuno", "niente", "nulla", "non", "macche"]);
+const SI = new Set(["si", "certo", "ok", "okay", "esatto", "volentieri", "sicuro", "sicuramente", "ovvio", "magari", "yes", "perfetto"]);
+const NO = new Set(["no", "nessuna", "nessuno", "niente", "nulla", "macche"]);
+/** Risposte incerte: non vanno registrate né come sì né come no. */
+const INCERTO = /^(non (lo )?so|non saprei|non ancora|non sono sicur|forse|dipende|vediamo|ci penso|devo pensar|boh)/;
 
-/** true = sì, false = no, undefined = non si capisce. */
+/** true = sì, false = no, undefined = non si capisce o il cliente è incerto. */
 export function siNo(s: string): boolean | undefined {
+  const n = normalizza(s);
   const p = parole(s);
-  if (p.length === 0) return undefined;
+  if (p.length === 0 || INCERTO.test(n)) return undefined;
   const primo = p[0];
-  if (NO.has(primo)) return false;
-  if (SI.has(primo)) return true;
+  if (NO.has(primo) || primo === "non") return false; // "non mi interessa", "no grazie"
+  if (SI.has(primo) || n.startsWith("va bene")) return true;
   if (p.length <= 3) {
     if (p.some((x) => NO.has(x))) return false;
     if (p.some((x) => SI.has(x))) return true;
@@ -31,10 +34,16 @@ export function siNo(s: string): boolean | undefined {
   return undefined;
 }
 
-/** Numero scritto da solo (1, "2", "il 2", "la seconda"). */
+const RIFIUTO = new Set(["non", "no", "troppo", "troppa", "altro", "altra", "altre", "altri", "nessuna", "nessuno"]);
+
+/**
+ * Scelta da un elenco ("1", "il 2", "la seconda", "2 grazie"). Solo messaggi brevi e senza rifiuti:
+ * "la seconda costa troppo, avete altro?" non è una scelta.
+ */
 export function sceltaNumero(s: string, max: number): number | undefined {
   const p = parole(s);
-  const ordinali: Record<string, number> = { prima: 1, primo: 1, seconda: 2, secondo: 2, terza: 3, terzo: 3 };
+  if (p.length === 0 || p.length > 4 || p.some((x) => RIFIUTO.has(x))) return undefined;
+  const ordinali: Record<string, number> = { prima: 1, primo: 1, seconda: 2, secondo: 2, terza: 3, terzo: 3, quarta: 4, quarto: 4, quinta: 5, quinto: 5 };
   for (const x of p) {
     const n = /^\d+$/.test(x) ? Number(x) : ordinali[x];
     if (n !== undefined && n >= 1 && n <= max) return n;
@@ -42,10 +51,19 @@ export function sceltaNumero(s: string, max: number): number | undefined {
   return undefined;
 }
 
+/**
+ * STOP e PERSONA anche dentro una frase ("Stop grazie", "per favore non scrivetemi più",
+ * "vorrei parlare con un venditore"). STOP ha la precedenza.
+ */
 export function comando(s: string): "stop" | "persona" | undefined {
-  const n = normalizza(s);
-  if (["stop", "basta", "cancellami", "non scrivetemi piu"].includes(n)) return "stop";
-  if (["persona", "operatore", "venditore", "voglio parlare con una persona", "parlare con una persona"].includes(n)) return "persona";
+  const n = ` ${normalizza(s)} `;
+  const p = parole(s);
+  if (/ (stop|cancellami|cancellatemi|disiscrivimi|disiscrivetemi) /.test(n)) return "stop";
+  if (/ non (mi )?(scrivete|scrivetemi|scrivermi|contattatemi|contattarmi|mandate|mandatemi)/.test(n)) return "stop";
+  if (p[0] === "basta" && p.length <= 4) return "stop";
+  if (/ (persona|operatore|umano) /.test(n) && p.length <= 6) return "persona";
+  if (/ (parlare|parlo|sentire|chiamare|chiamatemi|richiamatemi|richiamami) (con )?(una |un |il |la )?(persona|venditore|venditrice|operatore|operatrice|qualcuno|responsabile|titolare)/.test(n)) return "persona";
+  if (/ (richiamatemi|chiamatemi|mi richiamate|mi chiamate) /.test(n)) return "persona";
   return undefined;
 }
 

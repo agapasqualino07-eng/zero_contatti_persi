@@ -22,6 +22,21 @@ const ATTESE_FOLLOW_UP = [3 * ORA, 24 * ORA, 48 * ORA];
 const MAX_AUTO_IN_ELENCO = 5;
 const FASI_IN_CORSO: Fase[] = ["auto", "scegli_auto", "permuta", "permuta_dettagli", "finanziamento", "nome", "appuntamento"];
 
+const MARCHE_COMUNI = [
+  "abarth", "alfa", "audi", "bmw", "chevrolet", "citroen", "cupra", "dacia", "ds", "fiat", "ford", "honda", "hyundai",
+  "jeep", "kia", "lancia", "land", "mazda", "mercedes", "mini", "mitsubishi", "nissan", "opel", "peugeot", "porsche",
+  "renault", "seat", "skoda", "smart", "suzuki", "tesla", "toyota", "volkswagen", "vw", "volvo",
+];
+
+/** Il testo descrive un'auto da dare in permuta? (anno, chilometri o una marca riconosciuta) */
+function sembraUnAuto(testo: string, listino: Listino): boolean {
+  if (/\b(19[89]\d|20[0-4]\d)\b/.test(testo)) return true;
+  if (/\d[\d.]*\s*(km|mila|chilometri)\b/i.test(testo)) return true;
+  const p = new Set(parole(testo));
+  const marche = new Set([...MARCHE_COMUNI, ...listino.auto.map((a) => normalizza(a.marca).split(" ")[0])]);
+  return [...p].some((x) => marche.has(x));
+}
+
 /** "Sì, una Punto del 2012" -> "una Punto del 2012" */
 function pulisciDettagli(testo: string): string {
   return testo.trim().replace(/^(s[iì]|certo|ok)(?=[\s,.:!-]|$)[\s,.:!-]*/i, "").slice(0, 200);
@@ -64,6 +79,15 @@ export class Assistente {
       await this.d.avvisi.avvisaVenditore(this.venditoreDiTurno(), `Chiamata persa da ${telefono}. Non ha chiesto di essere ricontattato su WhatsApp: richiamalo tu.`);
       return;
     }
+    const esistente = this.conversazioni.get(telefono);
+    if (esistente && (esistente.fase === "venditore" || esistente.fase === "confermato")) {
+      // Ha già un venditore o una visita: niente nuovo giro del bot, solo avviso.
+      const visita = esistente.fase === "confermato" && esistente.appuntamento ? ` Ha una visita fissata ${descriviData(esistente.appuntamento.inizio)}.` : "";
+      await this.d.avvisi.avvisaVenditore(this.venditoreDi(esistente), `${esistente.nome ?? telefono} (${telefono}) ha richiamato e ha premuto 1.${visita} Ricontattalo tu.`);
+      return;
+    }
+    // Negli altri casi (nessuna conversazione, percorso a metà, STOP precedente) il tasto 1
+    // è un nuovo consenso esplicito: si riparte da capo e il consenso viene registrato.
     const c = this.nuovaConversazione(telefono, "chiamata");
     this.registra("consenso", telefono, c.id, { metodo: "tasto 1 dopo chiamata persa" });
     await this.d.whatsapp.inviaTemplate(telefono, "primo_contatto", [this.d.concessionaria.nome]);
@@ -79,6 +103,7 @@ export class Assistente {
       this.registra("consenso", telefono, c.id, { metodo: "il cliente ha scritto per primo" });
     }
     this.registra("messaggio_cliente", telefono, c.id, { testo });
+    const primoMessaggio = !c.ultimoMessaggioCliente;
     c.ultimoMessaggioCliente = this.adesso;
     if (nomeProfilo && !c.nome) c.nome = nomeProfilo;
 
@@ -103,7 +128,7 @@ export class Assistente {
 
     const risposte: string[] = [];
     if (nuova) risposte.push(M.presentazione(this.d.concessionaria.nome));
-    await this.avanza(c, testo, risposte, nuova);
+    await this.avanza(c, testo, risposte, primoMessaggio);
     if (risposte.length > 0) await this.rispondi(c, risposte.join("\n\n"));
   }
 
@@ -112,6 +137,7 @@ export class Assistente {
     const c = this.conversazioni.get(telefono);
     if (!c) return;
     c.fase = "venditore";
+    this.promemoria.delete(c.id);
     this.registra("presa_in_carico", telefono, c.id);
   }
 
@@ -131,6 +157,7 @@ export class Assistente {
     if (laterale) out.push(laterale);
     // Domanda laterale (prezzo, indirizzo) a metà percorso: risponde e ripete la domanda in sospeso,
     // senza contarla come risposta non capita.
+    if (laterale && c.fase === "confermato") return; // visita già fissata: basta la risposta
     if (laterale && c.fase !== "auto" && !this.rispondeAllaFase(c, testo)) {
       out.push(this.domandaCorrente(c));
       return;
@@ -166,10 +193,18 @@ export class Assistente {
       }
 
       case "scegli_auto": {
-        const opzioni = (c.opzioniAuto ?? []).map((cod) => this.auto(cod)).filter((a): a is Auto => !!a);
-        const n = sceltaNumero(testo, opzioni.length);
+        const codici = c.opzioniAuto ?? [];
+        const n = sceltaNumero(testo, codici.length);
         if (n !== undefined) {
-          await this.sceltaAuto(c, opzioni[n - 1], out);
+          // Il listino può essere cambiato dopo l'elenco: si controlla l'auto scelta, per posizione.
+          const scelta = this.auto(codici[n - 1]);
+          if (!scelta || scelta.stato !== "Disponibile") {
+            c.opzioniAuto = undefined;
+            c.fase = "auto";
+            out.push(M.nonPiuDisponibile);
+            return;
+          }
+          await this.sceltaAuto(c, scelta, out);
           return;
         }
         // Forse ha scritto un altro modello: ricomincia la ricerca.
@@ -192,7 +227,7 @@ export class Assistente {
           return;
         }
         // "sì" con i dati dell'auto nello stesso messaggio, o direttamente i dati
-        const dettagli = parole(testo).length >= 3 || /\b(19|20)\d{2}\b/.test(testo);
+        const dettagli = sembraUnAuto(testo, this.d.listino);
         if (r === true || dettagli) {
           c.permuta = true;
           c.tentativiFalliti = 0;
@@ -252,6 +287,11 @@ export class Assistente {
         const n = sceltaNumero(testo, orari.length);
         if (n === undefined) {
           await this.fallito(c, out, M.nonCapitoNumero);
+          return;
+        }
+        if (orari[n - 1].inizio.getTime() < this.adesso.getTime() + 30 * 60_000) {
+          out.push(M.orarioPassato);
+          await this.versoAppuntamento(c, out);
           return;
         }
         await this.prenota(c, orari[n - 1], out);
@@ -332,6 +372,7 @@ export class Assistente {
     else await this.rispondi(c, testo);
     const eraConfermato = c.fase === "confermato";
     c.fase = "venditore";
+    this.promemoria.delete(c.id); // la visita ora la gestisce il venditore: niente promemoria automatico
     this.registra("passaggio_venditore", c.telefono, c.id, { motivo });
     const motivoAvviso = {
       persona: "Il cliente ha chiesto di parlare con una persona.",
@@ -377,7 +418,14 @@ export class Assistente {
     c.followUp++;
     this.registra("follow_up", c.telefono, c.id, { numero: c.followUp });
     if (this.inFinestra(c, ora)) {
-      await this.rispondi(c, M.followUp(this.domandaCorrente(c)));
+      if (c.fase === "appuntamento") {
+        // gli orari proposti prima potrebbero essere passati: se ne propongono di nuovi
+        const out: string[] = [];
+        await this.versoAppuntamento(c, out);
+        await this.rispondi(c, M.followUp(out.join("\n\n")));
+      } else {
+        await this.rispondi(c, M.followUp(this.domandaCorrente(c)));
+      }
     } else {
       await this.d.whatsapp.inviaTemplate(c.telefono, "ripresa_contatto", [this.d.concessionaria.nome]);
       this.dopoMessaggioBot(c, "template ripresa_contatto");
@@ -387,7 +435,7 @@ export class Assistente {
   private async forsePromemoria(c: Conversazione, ora: Date) {
     const quando = this.promemoria.get(c.id);
     if (!quando || !c.appuntamento || c.promemoriaInviato || ora < quando || ora >= c.appuntamento.inizio) return;
-    if (c.fase === "stop") return;
+    if (c.fase !== "confermato") return;
     c.promemoriaInviato = true;
     this.registra("promemoria", c.telefono, c.id);
     await this.d.whatsapp.inviaTemplate(c.telefono, "promemoria_visita", [
@@ -419,7 +467,8 @@ export class Assistente {
       case "finanziamento": return M.chiediFinanziamento;
       case "nome": return M.chiediNome;
       case "appuntamento": return "Quale orario preferisce per la visita? Risponda con il numero.";
-      default: return M.chiediAuto;
+      case "auto": return M.chiediAuto;
+      default: return "";
     }
   }
 
