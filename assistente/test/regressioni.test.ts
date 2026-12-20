@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { CLIENTE, INTESTAZIONE_AUTO, INTESTAZIONE_VENDITORI, listinoProva, prepara } from "./aiuto.ts";
 import { cercaAuto, listinoDaRighe } from "../src/listino.ts";
 import { comando, sceltaNumero, siNo } from "../src/testo.ts";
-import { leggiOrari } from "../src/tempo.ts";
+import { dataRoma, leggiOrari } from "../src/tempo.ts";
 
 const VENDITORI = [INTESTAZIONE_VENDITORI, ["Marco", "+39 000 0000001", "Lun-Sab 9-19", null]];
 const riga = (codice: string, marca: string, modello: string, prezzo: string | number) =>
@@ -195,4 +195,83 @@ test("stesso cliente con il numero scritto in modi diversi: una sola conversazio
   assert.equal(assistente.conversazioni.size, 1);
   assert.equal(assistente.eventi.filter((e) => e.tipo === "consenso").length, 1);
   assert.ok(registro.uscite.some((u) => u.tipo === "testo" && /Renegade/.test(u.testo)));
+});
+
+// ---------- Terzo giro di revisione ----------
+
+test("codici conversazione unici anche tra due avvii", async () => {
+  const a = prepara();
+  const b = prepara();
+  await a.scrivi("la golf");
+  await b.scrivi("la golf");
+  assert.notEqual(a.assistente.conversazione(CLIENTE)?.id, b.assistente.conversazione(CLIENTE)?.id);
+});
+
+test("dopo il template di ripresa, 'sì mi interessa' non è la risposta alla permuta", async () => {
+  const { assistente, registro, scrivi, avanti } = prepara({ ora: dataRoma(2026, 12, 21, 10, 0) });
+  await scrivi("la renegade");
+  await avanti(3.25); // primo follow-up, testo libero
+  await avanti(30); // fuori dalle 24 ore: template
+  assert.ok(registro.uscite.some((u) => u.tipo === "template" && u.nome === "ripresa_contatto"));
+  const r = await scrivi("Sì, mi interessa ancora");
+  assert.match(r, /permuta/);
+  assert.equal(assistente.conversazione(CLIENTE)?.permuta, undefined);
+  assert.match(await scrivi("no"), /finanziamento/);
+  assert.equal(assistente.conversazione(CLIENTE)?.permuta, false);
+});
+
+test("dopo il template di ripresa, 'no' chiude senza registrare risposte", async () => {
+  const { assistente, scrivi, avanti } = prepara();
+  await scrivi("la renegade");
+  await avanti(30);
+  assert.match(await scrivi("no grazie"), /se cambia idea/i);
+  assert.equal(assistente.conversazione(CLIENTE)?.fase, "chiusa");
+  assert.equal(assistente.conversazione(CLIENTE)?.permuta, undefined);
+});
+
+test("STOP dopo il passaggio al venditore: registrato", async () => {
+  const { assistente, registro, scrivi } = prepara();
+  await scrivi("la renegade");
+  await scrivi("persona");
+  registro.svuota();
+  await scrivi("STOP, non scrivetemi più");
+  assert.equal(assistente.conversazione(CLIENTE)?.fase, "stop");
+  assert.ok(assistente.eventi.some((e) => e.tipo === "stop"));
+  assert.ok(registro.uscite.some((u) => u.tipo === "avviso" && /ha scritto STOP/.test(u.testo)));
+});
+
+test("listino ricaricato senza venditori tra proposta e scelta: nessun errore", async () => {
+  const { assistente, scrivi } = prepara();
+  for (const m of ["la renegade", "no", "no", "Luca"]) await scrivi(m);
+  const l = listinoProva();
+  l.venditori = [];
+  assistente.aggiornaListino(l);
+  assert.match(await scrivi("1"), /il venditore la contatta/);
+});
+
+test("permuta: soldi e distanze non sono un'auto, anno e km sì", async () => {
+  for (const frase of ["Ho 2000 euro di anticipo", "abito a 30 km"]) {
+    const { assistente, scrivi } = prepara();
+    await scrivi("la renegade");
+    await scrivi(frase);
+    assert.equal(assistente.conversazione(CLIENTE)?.permuta, undefined, frase);
+  }
+  const { assistente, scrivi } = prepara();
+  await scrivi("la renegade");
+  await scrivi("una punto del 2012");
+  assert.equal(assistente.conversazione(CLIENTE)?.permuta, true);
+});
+
+test("orari con la virgola tra i gruppi di giorni", () => {
+  const o = leggiOrari("Lun-Ven 9-13, 15-19, Sab 9-13")!;
+  assert.deepEqual(o.get(1), [[540, 780], [900, 1140]]);
+  assert.deepEqual(o.get(6), [[540, 780]]);
+});
+
+test("marca di due parole citata con la prima: Alfa Romeo, Mercedes-Benz", () => {
+  const l = listinoDaRighe([INTESTAZIONE_AUTO, riga("G1", "Alfa Romeo", "Giulia", 30000), riga("M1", "Mercedes-Benz", "Classe A", 25000)], VENDITORI);
+  assert.equal(cercaAuto(l, "avete l'alfa giulia?").length, 1);
+  assert.equal(cercaAuto(l, "una alfa").length, 1);
+  assert.equal(cercaAuto(l, "una mercedes").length, 1);
+  assert.deepEqual(cercaAuto(l, "sono Giulia, vorrei informazioni"), []);
 });

@@ -51,7 +51,8 @@ export type Fase =
   | "appuntamento"
   | "confermato"
   | "venditore" // il venditore ha la chat, o il cliente ha chiesto PERSONA: il bot tace
-  | "stop"; // il cliente ha scritto STOP: il bot tace
+  | "stop" // il cliente ha scritto STOP: il bot tace
+  | "chiusa"; // il cliente ha detto che non gli interessa più: il bot tace, i messaggi vanno al venditore
 
 export type Fascia = { inizio: Date; fine: Date };
 
@@ -70,6 +71,10 @@ export type Conversazione = {
   permutaDettagli?: string;
   finanziamento?: boolean;
   orariProposti?: Fascia[];
+  /** Il venditore con cui sono stati proposti gli orari: la visita si prenota con lui. */
+  venditoreProposto?: string;
+  /** Mandato il template di ripresa: la prossima risposta dice se il cliente è ancora interessato. */
+  attesaRipresa?: boolean;
   appuntamento?: Fascia & { venditore: string; idEvento: string; promemoriaAlle?: Date };
   promemoriaInviato?: boolean;
   followUp: number;

@@ -181,3 +181,38 @@ test("report: chi preme 1 ma ha già una visita non risulta come WhatsApp inviat
   assert.equal(r.conversazioniDaChiamata, 1);
   assert.match(reportHtml(r, CONC), /erano già seguiti da un venditore/);
 });
+
+// ---------- Terzo giro di revisione ----------
+import { leggiConcessionaria } from "../src/config.ts";
+
+test("CSV con colonna 'timestamp' e orari ISO", () => {
+  const a = leggiRegistroCsv("timestamp;numero;esito\n11/01/2027 10:00;3331234567;persa\n2027-01-11T10:30:00.000Z;3331234568;persa\n2027-01-11T12:00:00;3331234569;risposta\n");
+  assert.deepEqual(a.avvisi, []);
+  assert.equal(a.contatti.length, 3);
+  assert.equal(a.contatti[1].quando.toISOString(), "2027-01-11T10:30:00.000Z");
+  assert.equal(a.contatti[2].quando.toISOString(), "2027-01-11T11:00:00.000Z");
+});
+
+test("CSV con numero chiamato e chiamante: si usa il cliente", () => {
+  const { contatti } = leggiRegistroCsv([
+    "Data;Ora;Numero chiamato;Numero chiamante;Direzione;Esito",
+    "11/01/2027;10:00;095000000;3331111111;entrata;persa",
+    "11/01/2027;10:30;3331111111;095000000;uscita;risposta",
+  ].join("\n"));
+  assert.deepEqual(contatti.map((c) => c.numero), ["3331111111", "3331111111"]);
+  const r = calcolaAudit(contatti, { dal: dataRoma(2027, 1, 11, 12, 0), giorni: 14 });
+  assert.equal(r.ricontattoChiamate.entro1ora, 1);
+});
+
+test("configurazione: durata della visita non valida", () => {
+  const dir = mkdtempSync(join(tmpdir(), "zcp-"));
+  try {
+    const f = join(dir, "c.json");
+    writeFileSync(f, JSON.stringify({ nome: "A", indirizzo: "B", durataVisitaMin: "45" }));
+    assert.equal(leggiConcessionaria(f).durataVisitaMin, 45);
+    writeFileSync(f, JSON.stringify({ nome: "A", indirizzo: "B", durataVisitaMin: 0 }));
+    assert.throws(() => leggiConcessionaria(f), /tra 10 e 240/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

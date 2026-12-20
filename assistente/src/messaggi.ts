@@ -79,6 +79,8 @@ export const M = {
     dopo_visita: "Ho girato il suo messaggio al venditore: la ricontatta appena possibile.",
   })[motivo],
 
+  nonPiuInteressato: "Va bene, grazie per averci risposto. Se cambia idea, ci scriva qui o ci chiami.",
+
   stop: "Ricevuto: non le scriveremo più. Se cambia idea può richiamarci quando vuole.",
 
   indirizzo: (concessionaria: string, indirizzo: string) => `Siamo ${concessionaria}, in ${indirizzo}.`,

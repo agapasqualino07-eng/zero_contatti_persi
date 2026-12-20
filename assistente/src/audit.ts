@@ -41,7 +41,7 @@ function leggiData(data: string, ora: string): Date | undefined {
   if (it) { g = +it[1]; m = +it[2]; a = +it[3] < 100 ? 2000 + +it[3] : +it[3]; }
   else if (iso) { a = +iso[1]; m = +iso[2]; g = +iso[3]; }
   else return undefined;
-  const o = /^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/.exec(ora.trim());
+  const o = /^(\d{1,2})[:.](\d{2})(?:[:.](\d{2})(?:\.\d+)?)?$/.exec(ora.trim());
   if (!o || m < 1 || m > 12 || g < 1 || g > 31 || +o[1] > 23 || +o[2] > 59) return undefined;
   const d = dataRoma(a, m, g, +o[1], +o[2]);
   return new Date(d.getTime() + Number(o[3] ?? 0) * 1000);
@@ -57,11 +57,20 @@ export function leggiRegistroCsv(testo: string): { contatti: Contatto[]; avvisi:
   if (righe.length === 0) return { contatti: [], avvisi: ["Il file è vuoto."] };
   const sep = (righe[0].match(/;/g)?.length ?? 0) >= (righe[0].match(/,/g)?.length ?? 0) ? ";" : ",";
   const intest = dividiRiga(righe[0], sep).map((h) => normalizza(h));
-  const col = (...nomi: string[]) => intest.findIndex((h) => nomi.some((x) => h === x || h.startsWith(x)));
+  // Priorità all'ordine dei nomi: prima i nomi esatti, poi quelli che iniziano così.
+  const col = (...nomi: string[]) => {
+    for (const x of nomi) { const i = intest.indexOf(x); if (i >= 0) return i; }
+    for (const x of nomi) { const i = intest.findIndex((h) => h.startsWith(x)); if (i >= 0) return i; }
+    return -1;
+  };
   const iDataOra = col("data e ora", "data ora", "dataora", "timestamp");
   const iData = col("data", "giorno");
   const iOra = col("ora", "orario");
-  const iNumero = col("numero", "telefono", "chiamante", "contatto", "cliente");
+  // Centralini con due colonne: in entrata conta chi chiama, in uscita chi è stato chiamato (il cliente).
+  const iChiamante = col("numero chiamante", "chiamante", "da numero");
+  const iChiamato = col("numero chiamato", "chiamato", "destinatario", "a numero");
+  const dueColonne = iChiamante >= 0 && iChiamato >= 0;
+  const iNumero = dueColonne ? iChiamante : col("numero", "telefono", "cliente", "contatto", "chiamante", "chiamato");
   const iDir = col("direzione", "tipo", "verso");
   const iEsito = col("esito", "stato", "risultato");
   const iCanale = col("canale");
@@ -74,9 +83,15 @@ export function leggiRegistroCsv(testo: string): { contatti: Contatto[]; avvisi:
     const c = dividiRiga(r, sep);
     const nr = k + 2;
     let quando: Date | undefined;
-    if (iDataOra >= 0 && iData === iDataOra) {
-      const [d, o] = (c[iDataOra] ?? "").split(/[ T]+/);
-      quando = leggiData(d ?? "", o ?? "");
+    if (iDataOra >= 0 && (iData < 0 || iData === iDataOra || iOra < 0)) {
+      const v = (c[iDataOra] ?? "").trim();
+      if (/^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/.test(v)) {
+        const t = new Date(v); // ISO con fuso orario esplicito
+        quando = Number.isNaN(t.getTime()) ? undefined : t;
+      } else {
+        const [d, o] = v.split(/[ T]+/);
+        quando = leggiData(d ?? "", o ?? "");
+      }
     } else {
       quando = leggiData(c[iData] ?? "", c[iOra] ?? "");
     }
@@ -92,7 +107,8 @@ export function leggiRegistroCsv(testo: string): { contatti: Contatto[]; avvisi:
       else if (/rispost|answered|ricevut|received|^ok$|conclus/.test(esito)) risposta = true;
       else { avvisi.push(`Riga ${nr}: esito «${c[iEsito] ?? c[iDir] ?? ""}» non riconosciuto, contata come persa.`); risposta = false; }
     }
-    contatti.push({ quando, numero: normalizzaNumero(c[iNumero] ?? ""), canale, direzione, risposta });
+    const numero = normalizzaNumero(c[dueColonne && direzione === "uscita" ? iChiamato : iNumero] ?? "");
+    contatti.push({ quando, numero, canale, direzione, risposta });
   });
   contatti.sort((a, b) => a.quando.getTime() - b.quando.getTime());
   return { contatti, avvisi };

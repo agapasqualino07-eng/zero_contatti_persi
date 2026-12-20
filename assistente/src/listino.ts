@@ -143,17 +143,22 @@ export function cercaAuto(listino: Listino, messaggio: string): Auto[] {
     const n = normalizza(s);
     return n.length > 0 && msg.includes(` ${n} `);
   };
+  // "Alfa Romeo" si cita anche come "alfa", "Mercedes-Benz" come "mercedes"
+  const marcaCitata = (a: Auto) => {
+    const primaParola = normalizza(a.marca).split(" ")[0] ?? "";
+    return contiene(a.marca) || (primaParola.length >= 3 && contiene(primaParola));
+  };
   const modelloValido = (a: Auto) => {
     const m = normalizza(a.modello);
     if (!contiene(a.modello)) return false;
     if (!(MODELLI_AMBIGUI.has(m) || m.length <= 2)) return true;
-    return contiene(a.marca) || new RegExp(` ${ARTICOLI_AUTO} ${m} `).test(msg);
+    return marcaCitata(a) || new RegExp(` ${ARTICOLI_AUTO} ${m} `).test(msg);
   };
   const perModello = listino.auto.filter(modelloValido);
-  const conMarca = perModello.filter((a) => contiene(a.marca));
+  const conMarca = perModello.filter(marcaCitata);
   const trovate = perModello.length > 0
     ? (conMarca.length > 0 ? conMarca : perModello)
-    : listino.auto.filter((a) => contiene(a.marca));
+    : listino.auto.filter(marcaCitata);
   // Se il cliente nomina anche l'anno o la versione, restringe.
   const conAnno = trovate.filter((a) => a.anno && msg.includes(` ${a.anno} `));
   return conAnno.length > 0 ? conAnno : trovate;
