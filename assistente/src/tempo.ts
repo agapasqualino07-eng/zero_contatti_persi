@@ -70,8 +70,9 @@ const SIGLE: Record<string, number> = { dom: 0, lun: 1, mar: 2, mer: 3, gio: 4, 
  */
 export function leggiOrari(testo: string): OrarioSettimanale | undefined {
   const risultato: OrarioSettimanale = new Map();
-  // "Lun-Ven 9-13, 15-19, Sab 9-13": una virgola seguita da un giorno apre un nuovo gruppo
-  const pulito = senzaAccenti(testo).replace(/,\s*(?=(lun|mar|mer|gio|ven|sab|dom|tutti))/g, ";");
+  // "Lun-Ven 9-13, 15-19, Sab 9-13": una virgola dopo un orario e prima di un giorno apre un nuovo gruppo
+  // ("Lun, Mer, Ven 9-13" invece resta un gruppo solo)
+  const pulito = senzaAccenti(testo).replace(/(?<=\d)\s*,\s*(?=(lun|mar|mer|gio|ven|sab|dom|tutti))/g, ";");
   for (const segmento of pulito.split(/[;\n]/)) {
     const primaCifra = segmento.search(/\d/);
     if (primaCifra < 0) continue;

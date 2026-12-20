@@ -20,6 +20,8 @@ const TEMPLATE: Record<NomeTemplate, string> = {
     "Promemoria da {{1}}: la aspettiamo {{2}} in {{3}}. Se non può venire, mi risponda qui e avviso il venditore.",
 };
 
+export type MotivoPassaggio = "persona" | "dubbio" | "orario" | "dopo_visita" | "non_interessato";
+
 export function testoTemplate(nome: NomeTemplate, parametri: string[]): string {
   return TEMPLATE[nome].replace(/\{\{(\d)\}\}/g, (_, i) => parametri[Number(i) - 1] ?? "");
 }
@@ -72,14 +74,13 @@ export const M = {
   nonCapito: "Non sono sicuro di aver capito. Può rispondere sì o no?",
   nonCapitoNumero: "Non ho capito quale sceglie. Risponda con il numero.",
 
-  passaggioVenditore: (motivo: "persona" | "dubbio" | "orario" | "dopo_visita") => ({
+  passaggioVenditore: (motivo: MotivoPassaggio) => ({
     persona: "Certo, la passo a un venditore: la contatterà appena possibile, in orario di apertura.",
     dubbio: "Preferisco passarla a un venditore, così non le do informazioni sbagliate. La contatterà appena possibile.",
     orario: "Va bene, il venditore la contatta per trovare un orario che le vada bene.",
     dopo_visita: "Ho girato il suo messaggio al venditore: la ricontatta appena possibile.",
+    non_interessato: "Va bene, grazie per averci risposto. Se cambia idea, ci scriva qui o ci chiami.",
   })[motivo],
-
-  nonPiuInteressato: "Va bene, grazie per averci risposto. Se cambia idea, ci scriva qui o ci chiami.",
 
   stop: "Ricevuto: non le scriveremo più. Se cambia idea può richiamarci quando vuole.",
 

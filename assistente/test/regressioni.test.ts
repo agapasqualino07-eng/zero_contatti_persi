@@ -216,16 +216,18 @@ test("dopo il template di ripresa, 'sì mi interessa' non è la risposta alla pe
   const r = await scrivi("Sì, mi interessa ancora");
   assert.match(r, /permuta/);
   assert.equal(assistente.conversazione(CLIENTE)?.permuta, undefined);
-  assert.match(await scrivi("no"), /finanziamento/);
+  assert.match(await scrivi("no"), /finanziamento/); // un no nudo a una domanda sì/no è la risposta
   assert.equal(assistente.conversazione(CLIENTE)?.permuta, false);
 });
 
-test("dopo il template di ripresa, 'no' chiude senza registrare risposte", async () => {
-  const { assistente, scrivi, avanti } = prepara();
-  await scrivi("la renegade");
+test("dopo il template di ripresa, 'no' passa al venditore senza registrare risposte", async () => {
+  const { assistente, registro, scrivi, avanti } = prepara();
+  await scrivi("la golf"); // fase scegli_auto: domanda con numero, non sì/no
   await avanti(30);
+  registro.svuota();
   assert.match(await scrivi("no grazie"), /se cambia idea/i);
-  assert.equal(assistente.conversazione(CLIENTE)?.fase, "chiusa");
+  assert.equal(assistente.conversazione(CLIENTE)?.fase, "venditore");
+  assert.ok(registro.uscite.some((u) => u.tipo === "avviso" && /non è più interessato/.test(u.testo)));
   assert.equal(assistente.conversazione(CLIENTE)?.permuta, undefined);
 });
 
@@ -274,4 +276,28 @@ test("marca di due parole citata con la prima: Alfa Romeo, Mercedes-Benz", () =>
   assert.equal(cercaAuto(l, "una alfa").length, 1);
   assert.equal(cercaAuto(l, "una mercedes").length, 1);
   assert.deepEqual(cercaAuto(l, "sono Giulia, vorrei informazioni"), []);
+});
+
+// ---------- Quarto giro di revisione ----------
+
+test("dopo il template di ripresa, un'auto, un nome o una domanda si gestiscono come sempre", async () => {
+  const { assistente, scrivi, avanti } = prepara();
+  await assistente.chiamataPersa(CLIENTE, true);
+  await avanti(30);
+  assert.match(await scrivi("Fiat Panda"), /Panda[\s\S]*permuta/);
+  const b = prepara();
+  await b.scrivi("la renegade");
+  await b.avanti(30);
+  assert.match(await b.scrivi("dove siete?"), /Via Prova 1[\s\S]*permuta/);
+});
+
+test("orari: giorni separati da virgole restano insieme", () => {
+  assert.deepEqual([...leggiOrari("Lun, Mer, Ven 9-13")!.keys()].sort(), [1, 3, 5]);
+});
+
+test("permuta: 'Panda 2012' è un'auto", async () => {
+  const { assistente, scrivi } = prepara();
+  await scrivi("la renegade");
+  await scrivi("Panda 2012");
+  assert.equal(assistente.conversazione(CLIENTE)?.permutaDettagli, "Panda 2012");
 });

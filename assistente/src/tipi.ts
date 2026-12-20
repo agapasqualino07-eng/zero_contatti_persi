@@ -51,8 +51,7 @@ export type Fase =
   | "appuntamento"
   | "confermato"
   | "venditore" // il venditore ha la chat, o il cliente ha chiesto PERSONA: il bot tace
-  | "stop" // il cliente ha scritto STOP: il bot tace
-  | "chiusa"; // il cliente ha detto che non gli interessa più: il bot tace, i messaggi vanno al venditore
+  | "stop"; // il cliente ha scritto STOP: il bot tace
 
 export type Fascia = { inizio: Date; fine: Date };
 

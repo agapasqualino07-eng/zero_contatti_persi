@@ -11,7 +11,7 @@
 import { randomUUID } from "node:crypto";
 import type { Agenda, Avvisi, WhatsApp } from "./porte.ts";
 import type { Auto, Concessionaria, Conversazione, Evento, Fascia, Fase, Listino, TipoEvento, Venditore } from "./tipi.ts";
-import { M } from "./messaggi.ts";
+import { M, type MotivoPassaggio } from "./messaggi.ts";
 import { cercaAuto, descriviAuto } from "./listino.ts";
 import { comando, formatEuro, normalizza, normalizzaNumero, parole, sceltaNumero, siNo } from "./testo.ts";
 import { dataRoma, descriviData, leggiOrari, partiRoma, proponiOrari } from "./tempo.ts";
@@ -22,6 +22,12 @@ const FINESTRA_24H = 24 * ORA;
 const ATTESE_FOLLOW_UP = [3 * ORA, 24 * ORA, 48 * ORA];
 const MAX_AUTO_IN_ELENCO = 5;
 const FASI_IN_CORSO: Fase[] = ["auto", "scegli_auto", "permuta", "permuta_dettagli", "finanziamento", "nome", "appuntamento"];
+
+/** Parole di un "sì, mi interessa ancora" o "no, grazie" detti al messaggio di ripresa. */
+const PAROLE_DI_RIPRESA = new Set([
+  "si", "no", "certo", "ok", "okay", "mi", "interessa", "ancora", "grazie", "sicuro", "volentieri", "va", "bene",
+  "perfetto", "non", "piu", "piu", "niente", "nulla", "ci", "sono", "sto", "cercando",
+]);
 
 const MARCHE_COMUNI = [
   "abarth", "alfa", "audi", "bmw", "chevrolet", "citroen", "cupra", "dacia", "ds", "fiat", "ford", "honda", "hyundai",
@@ -35,8 +41,7 @@ function sembraUnAuto(testo: string, listino: Listino): boolean {
   const marche = new Set([...MARCHE_COMUNI, ...listino.auto.map((a) => normalizza(a.marca).split(" ")[0])]);
   if ([...p].some((x) => marche.has(x))) return true;
   if (/€|\beuro\b/i.test(testo)) return false; // "ho 2000 euro di anticipo" non è un'auto
-  // anno detto come anno ("del 2012", "anno 2015", "immatricolata nel 2018")
-  if (/\b(del|dal|anno|nel)\s+(19[89]\d|20[0-4]\d)\b/i.test(testo)) return true;
+  if (/\b(19[89]\d|20[0-4]\d)\b/.test(testo)) return true; // "Panda 2012", "del 2015"
   // chilometri da auto, non distanze ("150000 km", "150.000 km", "150 mila km"; non "abito a 30 km")
   return /\b(\d{1,3}([.\s]\d{3})+|\d{4,})\s*(km|chilometri)\b|\b\d+\s*mila\b/i.test(testo);
 }
@@ -130,7 +135,7 @@ export class Assistente {
     if (nomeProfilo && !c.nome) c.nome = nomeProfilo;
 
     // Il bot tace: inoltra al venditore e basta. Uno STOP però va sempre registrato.
-    if (c.fase === "venditore" || c.fase === "chiusa") {
+    if (c.fase === "venditore") {
       if (comando(testo) === "stop") {
         c.fase = "stop";
         this.registra("stop", telefono, c.id);
@@ -139,7 +144,7 @@ export class Assistente {
         return;
       }
     }
-    if (c.fase === "stop" || c.fase === "venditore" || c.fase === "chiusa") {
+    if (c.fase === "stop" || c.fase === "venditore") {
       await this.d.avvisi.avvisaVenditore(this.venditoreDi(c), `Messaggio da ${c.nome ?? telefono} (${telefono}): «${testo}»`);
       return;
     }
@@ -159,24 +164,25 @@ export class Assistente {
 
     const risposte: string[] = [];
     if (nuova) risposte.push(M.presentazione(this.d.concessionaria.nome));
-    const sceltaConNumero = (c.fase === "scegli_auto" || c.fase === "appuntamento") && this.rispondeAllaFase(c, testo);
-    if (c.attesaRipresa && !sceltaConNumero) {
-      // Il template chiedeva "se le interessa ancora, mi risponda": il sì non è la risposta alla domanda in sospeso.
-      // (Un numero invece è la scelta dall'elenco: si gestisce come sempre.)
+    if (c.attesaRipresa) {
+      // Il template chiedeva "se le interessa ancora, mi risponda". Solo un sì o un no "nudi" rispondono al template:
+      // qualsiasi altro messaggio (un'auto, un nome, una domanda) si gestisce come sempre.
       c.attesaRipresa = false;
-      const r = siNo(testo);
-      if (r === false) {
-        c.fase = "chiusa";
-        await this.rispondi(c, M.nonPiuInteressato);
-        return;
-      }
-      if (r === true || parole(testo).length <= 3) {
+      const nudo = parole(testo).every((w) => PAROLE_DI_RIPRESA.has(w));
+      const r = nudo ? siNo(testo) : undefined;
+      const domandaSiNo = c.fase === "permuta" || c.fase === "finanziamento";
+      if (r === true) {
         await this.richiedi(c, risposte);
         if (risposte.length > 0) await this.rispondi(c, risposte.join("\n\n"));
         return;
       }
+      if (r === false && !domandaSiNo) {
+        // non è più interessato: lo si dice al venditore, che decide se richiamarlo
+        await this.passaAlVenditore(c, "non_interessato");
+        return;
+      }
+      // un "no" a una domanda sì/no (permuta, finanziamento) è la risposta alla domanda
     }
-    c.attesaRipresa = false;
     await this.avanza(c, testo, risposte, primoMessaggio);
     if (risposte.length > 0) await this.rispondi(c, risposte.join("\n\n"));
   }
@@ -421,7 +427,7 @@ export class Assistente {
     await this.d.avvisi.avvisaVenditore(v, this.riepilogo(c, fascia));
   }
 
-  private async passaAlVenditore(c: Conversazione, motivo: "persona" | "dubbio" | "orario" | "dopo_visita", out?: string[]) {
+  private async passaAlVenditore(c: Conversazione, motivo: MotivoPassaggio, out?: string[]) {
     const testo = M.passaggioVenditore(motivo);
     if (out) out.push(testo);
     else await this.rispondi(c, testo);
@@ -433,6 +439,7 @@ export class Assistente {
       dubbio: "L'assistente non ha capito la richiesta: serve un venditore.",
       orario: "Da fissare l'orario della visita.",
       dopo_visita: "Il cliente ha scritto dopo aver prenotato la visita.",
+      non_interessato: "Al messaggio di ripresa il cliente ha risposto che non è più interessato. Decidi tu se richiamarlo.",
     }[motivo];
     await this.d.avvisi.avvisaVenditore(this.venditoreDi(c), `${motivoAvviso}\n\n${this.riepilogo(c, eraConfermato ? c.appuntamento : undefined)}`);
   }

@@ -266,10 +266,9 @@ export function calcolaAudit(
   const contattiPersiMese = (daRecuperare * 30) / opz.giorni;
   const autoMese = contattiPersiMese * (ipotesi.appuntamentoPct / 100) * (ipotesi.presentazionePct / 100) * (ipotesi.acquistoPct / 100);
 
-  // Senza chiamate in uscita non si sa chi è stato richiamato: l'elenco resta vuoto.
-  const numeriDaRichiamare = verificabile
-    ? maiRicontattati.map((numero) => ({ numero, primaChiamata: dataBreve(primePerse.get(numero)!), tentativi: tentativi.get(numero) ?? 1 }))
-    : [];
+  // Senza chiamate in uscita non si sa chi è stato richiamato: si elencano tutti i numeri persi (il documento lo dice).
+  const numeriDaRichiamare = (verificabile ? maiRicontattati : [...primePerse.keys()])
+    .map((numero) => ({ numero, primaChiamata: dataBreve(primePerse.get(numero)!), tentativi: tentativi.get(numero) ?? 1 }));
 
   return {
     dal: dataIso(opz.dal),
@@ -356,7 +355,9 @@ ${tabella(["Ipotesi (modificabili)", "Valore"], [
 <p class="piccolo">È una stima, non un risultato garantito: le percentuali sono ipotesi e si possono cambiare insieme. ${ip.margineIndicato ? "Il margine per auto è quello indicato dalla concessionaria." : "Il margine per auto è un valore di esempio: va sostituito con quello della concessionaria."}</p>
 
 ${opz.conElenco && r.numeriDaRichiamare.length ? `<h2>Clienti da richiamare</h2>
-<p class="piccolo">Numeri rimasti senza risposta e mai ricontattati nel periodo. Uso interno della concessionaria.</p>
+<p class="piccolo">${r.ricontattoChiamate.nonVerificabile
+  ? "Tutti i numeri rimasti senza risposta: il registro non contiene le chiamate in uscita, quindi alcuni potrebbero essere già stati richiamati."
+  : "Numeri rimasti senza risposta e mai ricontattati nel periodo."} Uso interno della concessionaria.</p>
 ${tabella(["Numero", "Prima chiamata", "Tentativi"], r.numeriDaRichiamare.map((x) => [mostraNumero(x.numero), x.primaChiamata, x.tentativi]), [2])}` : ""}
 
 <h2>Come sono stati raccolti i dati</h2>

@@ -216,3 +216,10 @@ test("configurazione: durata della visita non valida", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("senza chiamate in uscita l'elenco da richiamare mostra tutti i persi, con la nota", () => {
+  const { contatti } = leggiRegistroCsv("data;ora;numero;esito\n11/01/2027;10:00;3330000001;persa\n11/01/2027;11:00;3330000002;persa\n");
+  const r = calcolaAudit(contatti, { dal: dataRoma(2027, 1, 11, 12, 0), giorni: 14 });
+  assert.equal(r.numeriDaRichiamare.length, 2);
+  assert.match(auditHtml(r, CONC, { conElenco: true, fonti: [] }), /alcuni potrebbero essere già stati richiamati/);
+});
