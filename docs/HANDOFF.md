@@ -23,7 +23,7 @@ Offerta (dati commerciali, non cambiarli senza chiederlo):
 ### Repository
 - `agapasqualino07-eng/zero_contatti_persi` è il progetto attivo (Next.js alla radice).
 - `agapasqualino07-eng/Sito-WEB-MT-Agency` è un altro sito (agenzia dell'utente). Contiene una copia vecchia in `zero-contatti-persi/`, da rimuovere solo con il permesso di Agatino. Non toccare altro lì.
-- Branch di sviluppo: `claude/dreamy-curie-s94qx2`. `main` ha ricevuto un solo push (snapshot iniziale, su richiesta esplicita). Tutto il lavoro successivo è sul branch di sviluppo e **non è su `main`**. Vercel in produzione costruisce da `main`: per aggiornare l'anteprima serve il permesso di Agatino a fare push su `main`.
+- Branch di sviluppo: `claude/dreamy-curie-s94qx2` (landing) e poi `claude/lucid-davinci-yvybu1` (che contiene anche la landing, più il motore dell'assistente, l'audit e il report). `main` ha ricevuto un solo push (snapshot iniziale, su richiesta esplicita). Tutto il lavoro successivo è sui branch di sviluppo e **non è su `main`**. Vercel in produzione costruisce da `main`: per aggiornare l'anteprima serve il permesso di Agatino a fare push su `main`.
 
 ### Landing (fatta)
 Stack: Next.js 16.2.x (App Router, Turbopack), React 19, Tailwind CSS 4, TypeScript. Font: Calistoga (titoli), Inter, JetBrains Mono. Sito statico, nessun backend.
@@ -66,7 +66,16 @@ Chi non preme 1: non parte nessun messaggio, il venditore riceve solo l'avviso "
 | Dati | Database in UE; log conversazioni, consensi, STOP, PERSONA |
 | Report | Mail o PDF mensile generato dal database |
 
-I fornitori non sono ancora scelti e nessun account è aperto. Non è stato scritto codice del backend.
+I fornitori non sono ancora scelti e nessun account è aperto.
+
+### Motore dell'assistente, audit e report (fatti, con fornitori simulati)
+Cartella `assistente/` (Node 22, TypeScript eseguito senza compilazione; dettagli in `assistente/README.md`, uso pratico in `docs/AUDIT-E-REPORT.md`).
+- **Conversazione** (`src/assistente.ts`): presentazione AI con STOP e PERSONA, ricerca dell'auto nel listino Excel, permuta, finanziamento, nome, due orari liberi dall'agenda del venditore, prenotazione, riepilogo al venditore, promemoria il giorno prima, al massimo 3 follow-up (template fuori dalle 24 ore), passaggio al venditore dopo due risposte non capite, silenzio dopo STOP, PERSONA o presa in carico. Il testo libero si capisce con regole semplici (marca/modello, sì/no, numeri): il modello linguistico non è ancora collegato.
+- **Fornitori**: interfacce in `src/porte.ts` (WhatsApp, agenda, avvisi) con versioni finte. Per andare in produzione si scrive un adattatore per ognuna.
+- **Audit di 14 giorni** (`src/audit.ts`, `npm run audit`): dal registro chiamate del concessionario (CSV) e/o dalle chiamate deviate in modalità audit; report HTML/PDF con conteggi, tempi di richiamata, fuori orario, grafici e stima con ipotesi dichiarate.
+- **Report mensile** (`src/report.ts`, `npm run report`): dagli eventi registrati (JSONL), HTML/PDF con confronto prima/dopo l'audit. Le auto vendute le dichiara il concessionario.
+- **Prove**: `npm test` (82 test, compresi i casi limite emersi da cinque giri di revisione), `npm run simula` (chat da terminale), `npm run demo:listino && npm run demo:dati` per dati inventati.
+- **Manca**: server con webhook, database in UE (oggi lo stato delle conversazioni è in memoria), adattatori reali, modello linguistico, approvazione dei 3 template Meta (testi in `src/messaggi.ts`).
 
 ## 4. Regole verificate (fonti ufficiali, lette il 20/12/2026)
 
@@ -163,6 +172,10 @@ Fonti:
 Tempi stimati (non verificati con i fornitori): 3-5 settimane per costruire il sistema, di cui il collo di bottiglia probabile è la verifica dell'azienda su Meta e l'apertura dei numeri.
 
 ## 8. Come eseguire il progetto
+
+Assistente: `cd assistente && npm install && npm test` (vedi `assistente/README.md`).
+
+Landing:
 
 ```bash
 npm install
