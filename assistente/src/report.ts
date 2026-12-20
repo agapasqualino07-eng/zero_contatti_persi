@@ -2,7 +2,7 @@
 // Contiene solo quello che il sistema misura davvero; le auto vendute le dichiara il concessionario.
 import type { Concessionaria, Evento } from "./tipi.ts";
 import type { RisultatoAudit } from "./audit.ts";
-import { dataRoma, leggiOrari, partiRoma } from "./tempo.ts";
+import { MESI, aperto, dataBreve, dataRoma, isoInItaliano, leggiOrari, partiRoma } from "./tempo.ts";
 import { durata, esc, grafico, n, pagina, pct, riquadri, tabella } from "./documento.ts";
 
 export type Visita = { quando: Date; nome: string; auto: string; venditore: string };
@@ -31,37 +31,44 @@ export type Report = {
   visite: Visita[];
 };
 
+/** Origine del consenso: dai dettagli strutturati dell'evento (con ripiego sulla descrizione degli eventi più vecchi). */
+function origineConsenso(e: Evento): "chiamata" | "whatsapp" {
+  if (e.dettagli?.origine === "chiamata" || e.dettagli?.origine === "whatsapp") return e.dettagli.origine;
+  return String(e.dettagli?.metodo).includes("tasto 1") ? "chiamata" : "whatsapp";
+}
+
 export function reportMensile(eventi: Evento[], anno: number, mese: number, orariApertura?: string): Report {
-  const delMese = eventi.filter((e) => {
-    const p = partiRoma(e.quando);
-    return p.anno === anno && p.mese === mese;
-  });
+  const inizio = dataRoma(anno, mese, 1, 0, 0);
+  const fine = dataRoma(anno, mese + 1, 1, 0, 0);
+  const delMese = eventi.filter((e) => e.quando >= inizio && e.quando < fine);
   const conta = (t: Evento["tipo"]) => delMese.filter((e) => e.tipo === t).length;
   const chiamate = delMese.filter((e) => e.tipo === "chiamata_persa" && e.dettagli?.audit !== true);
-  const scritti = delMese.filter((e) => e.tipo === "consenso" && String(e.dettagli?.metodo).includes("scritto"));
+  const consensi = delMese.filter((e) => e.tipo === "consenso");
+  const scritti = consensi.filter((e) => origineConsenso(e) === "whatsapp");
 
   // Tempo di prima risposta: dal consenso (tasto 1 o primo messaggio) al primo messaggio del bot.
+  const primoMessaggioBot = new Map<string, Date>();
+  for (const e of eventi) {
+    if (e.tipo === "messaggio_bot" && e.conversazione && e.quando >= inizio && !primoMessaggioBot.has(e.conversazione)) {
+      primoMessaggioBot.set(e.conversazione, e.quando);
+    }
+  }
   const tempi: number[] = [];
-  for (const consenso of delMese.filter((e) => e.tipo === "consenso")) {
-    const prima = eventi.find((e) => e.tipo === "messaggio_bot" && e.conversazione === consenso.conversazione && e.quando >= consenso.quando);
-    if (prima) tempi.push((prima.quando.getTime() - consenso.quando.getTime()) / 1000);
+  for (const consenso of consensi) {
+    const prima = consenso.conversazione ? primoMessaggioBot.get(consenso.conversazione) : undefined;
+    if (prima && prima >= consenso.quando) tempi.push((prima.getTime() - consenso.quando.getTime()) / 1000);
   }
 
+  // Contatti (chiamate perse e primi messaggi): un solo passaggio per giorno del mese e orario di apertura.
   const contatti = [...chiamate, ...scritti];
   const orario = orariApertura ? leggiOrari(orariApertura) : undefined;
-  const fuoriOrario = orario
-    ? contatti.filter((e) => {
-        const p = partiRoma(e.quando);
-        const m = p.ora * 60 + p.minuto;
-        return !(orario.get(p.giornoSettimana) ?? []).some(([a, b]) => m >= a && m < b);
-      }).length
-    : undefined;
-
   const giorniNelMese = partiRoma(dataRoma(anno, mese + 1, 0, 12, 0)).giorno;
-  const contattiPerGiorno = Array.from({ length: giorniNelMese }, (_, i) => ({
-    giorno: i + 1,
-    valore: contatti.filter((e) => partiRoma(e.quando).giorno === i + 1).length,
-  }));
+  const contattiPerGiorno = Array.from({ length: giorniNelMese }, (_, i) => ({ giorno: i + 1, valore: 0 }));
+  let fuoriOrario = 0;
+  for (const e of contatti) {
+    contattiPerGiorno[partiRoma(e.quando).giorno - 1].valore++;
+    if (orario && !aperto(orario, e.quando)) fuoriOrario++;
+  }
 
   const visite: Visita[] = delMese
     .filter((e) => e.tipo === "appuntamento")
@@ -77,9 +84,9 @@ export function reportMensile(eventi: Evento[], anno: number, mese: number, orar
     mese: `${anno}-${String(mese).padStart(2, "0")}`,
     chiamatePerse: chiamate.length,
     hannoPremuto1: chiamate.filter((e) => e.dettagli?.premuto1 === true).length,
-    conversazioniDaChiamata: delMese.filter((e) => e.tipo === "consenso" && String(e.dettagli?.metodo).includes("tasto 1")).length,
+    conversazioniDaChiamata: consensi.length - scritti.length,
     conversazioniWhatsapp: scritti.length,
-    clientiGestiti: conta("consenso"),
+    clientiGestiti: consensi.length,
     clientiConRisposta: tempi.length,
     tempoMedioPrimaRispostaSec: tempi.length ? Math.round(tempi.reduce((a, b) => a + b, 0) / tempi.length) : undefined,
     tempoMassimoPrimaRispostaSec: tempi.length ? Math.round(Math.max(...tempi)) : undefined,
@@ -88,7 +95,7 @@ export function reportMensile(eventi: Evento[], anno: number, mese: number, orar
     richiestePersona: conta("persona"),
     stop: conta("stop"),
     followUp: conta("follow_up"),
-    fuoriOrario,
+    fuoriOrario: orario ? fuoriOrario : undefined,
     contattiTotali: contatti.length,
     contattiPerGiorno,
     visite,
@@ -110,13 +117,6 @@ export function reportInTesto(r: Report): string {
   ].join("\n");
 }
 
-const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
-
-function dataBreve(d: Date) {
-  const p = partiRoma(d);
-  return `${String(p.giorno).padStart(2, "0")}/${String(p.mese).padStart(2, "0")} alle ${p.ora}:${String(p.minuto).padStart(2, "0")}`;
-}
-
 /** Documento da mandare al concessionario (HTML stampabile; lo strumento può farne un PDF). */
 export function reportHtml(r: Report, conc: Concessionaria, opz: { autoVendute?: number; audit?: RisultatoAudit } = {}) {
   const [anno, mese] = r.mese.split("-").map(Number);
@@ -125,7 +125,7 @@ export function reportHtml(r: Report, conc: Concessionaria, opz: { autoVendute?:
   const confronto = a
     ? `<h2>Prima e dopo</h2>
 ${tabella(["", "Audit (prima del servizio)", `Con il servizio, ${nomeMese}`], [
-  ["Periodo", `${a.giorni} giorni dal ${a.dal.split("-").reverse().join("/")}`, "mese intero"],
+  ["Periodo", `${a.giorni} giorni dal ${isoInItaliano(a.dal)}`, "mese intero"],
   ["Clienti rimasti senza risposta", `${n(a.numeriPersi)} in ${a.giorni} giorni`, `${n(r.clientiGestiti - r.clientiConRisposta)} su ${n(r.clientiGestiti)} che hanno premuto 1 o scritto`],
   ["Mai ricontattati", a.ricontattoChiamate.nonVerificabile ? "dato non disponibile" : n(a.ricontattoChiamate.mai), "vedi avvisi al venditore qui sotto"],
   ["Tempo per la prima risposta", a.ricontattoChiamate.nonVerificabile ? "dato non disponibile" : `mediana ${durata(a.ricontattoChiamate.medianaSec)}`, `media ${durata(r.tempoMedioPrimaRispostaSec)}`],

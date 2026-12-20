@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { calcolaAudit, contattiDaEventi, leggiRegistroCsv, normalizzaNumero, auditHtml } from "../src/audit.ts";
+import { calcolaAudit, contattiDaEventi, leggiRegistroCsv, auditHtml } from "../src/audit.ts";
+import { normalizzaNumero } from "../src/testo.ts";
 import { reportHtml, reportMensile } from "../src/report.ts";
 import { aggiungiEvento, leggiEventi } from "../src/archivio.ts";
 import { dataRoma } from "../src/tempo.ts";
@@ -57,7 +58,7 @@ test("audit: conteggi, ricontatti, fuori orario, stima", () => {
   assert.deepEqual([r.ricontattoChiamate.entro10min, r.ricontattoChiamate.entro1ora, r.ricontattoChiamate.oltre1ora, r.ricontattoChiamate.mai], [1, 0, 1, 1]);
   assert.equal(r.whatsappNumeri, 1);
   assert.equal(r.ricontattoWhatsapp.entro1ora, 1);
-  assert.deepEqual(r.numeriDaRichiamare, [{ numero: "3330000002", primaChiamata: "11/01 21:00", tentativi: 2 }]);
+  assert.deepEqual(r.numeriDaRichiamare, [{ numero: "3330000002", primaChiamata: "11/01 alle 21:00", tentativi: 2 }]);
   // 1 mai ricontattato in 14 giorni -> 30/14 al mese; 15% x 75% x 40%
   assert.ok(Math.abs(r.stima.contattiPersiMese - 30 / 14) < 1e-9);
   assert.ok(Math.abs(r.stima.autoMese - (30 / 14) * 0.045) < 1e-9);

@@ -70,7 +70,7 @@ export type Conversazione = {
   permutaDettagli?: string;
   finanziamento?: boolean;
   orariProposti?: Fascia[];
-  appuntamento?: Fascia & { venditore: string; idEvento: string };
+  appuntamento?: Fascia & { venditore: string; idEvento: string; promemoriaAlle?: Date };
   promemoriaInviato?: boolean;
   followUp: number;
   tentativiFalliti: number;

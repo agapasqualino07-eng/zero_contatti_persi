@@ -1,5 +1,6 @@
 // Orari in fuso Europe/Rome, lettura della colonna "Giorni e orari" e scelta delle fasce da proporre.
 import type { Fascia } from "./tipi.ts";
+import { senzaAccenti } from "./testo.ts";
 
 const FUSO = "Europe/Rome";
 const MIN = 60_000;
@@ -30,7 +31,24 @@ export function dataRoma(anno: number, mese: number, giorno: number, ora: number
 }
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
-const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+export const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+
+const due = (x: number) => String(x).padStart(2, "0");
+
+/** Es. "21/12 alle 10:30" */
+export function dataBreve(d: Date): string {
+  const p = partiRoma(d);
+  return `${due(p.giorno)}/${due(p.mese)} alle ${p.ora}:${due(p.minuto)}`;
+}
+
+/** Es. "2026-12-21" (giorno di Roma) */
+export function dataIso(d: Date): string {
+  const p = partiRoma(d);
+  return `${p.anno}-${due(p.mese)}-${due(p.giorno)}`;
+}
+
+/** "2026-12-21" -> "21/12/2026" */
+export const isoInItaliano = (iso: string) => iso.split("-").reverse().join("/");
 
 /** Es. "sabato 21 dicembre alle 10:30" */
 export function descriviData(d: Date): string {
@@ -52,7 +70,7 @@ const SIGLE: Record<string, number> = { dom: 0, lun: 1, mar: 2, mer: 3, gio: 4, 
  */
 export function leggiOrari(testo: string): OrarioSettimanale | undefined {
   const risultato: OrarioSettimanale = new Map();
-  const pulito = testo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const pulito = senzaAccenti(testo);
   for (const segmento of pulito.split(/[;\n]/)) {
     const primaCifra = segmento.search(/\d/);
     if (primaCifra < 0) continue;
@@ -99,6 +117,13 @@ function giornoValido(token: string): boolean {
   });
 }
 
+/** La concessionaria (o il venditore) è aperta in quel momento? */
+export function aperto(orario: OrarioSettimanale, d: Date): boolean {
+  const p = partiRoma(d);
+  const m = p.ora * 60 + p.minuto;
+  return (orario.get(p.giornoSettimana) ?? []).some(([a, b]) => m >= a && m < b);
+}
+
 const sovrapposte = (a: Fascia, b: Fascia) => a.inizio < b.fine && b.inizio < a.fine;
 
 /**
@@ -114,9 +139,11 @@ export function proponiOrari(
   giorniAvanti = 10,
 ): Fascia[] {
   const inizioRicerca = new Date(Math.ceil((ora.getTime() + anticipoMin * MIN) / (30 * MIN)) * 30 * MIN);
-  const candidati: Fascia[] = [];
+  let primo: Fascia | undefined;
+  let giornoPrimo = -1;
+  let ripiego: Fascia | undefined; // stesso giorno del primo, almeno 3 ore dopo
   const oggi = partiRoma(ora);
-  for (let d = 0; d <= giorniAvanti && candidati.length < 400; d++) {
+  for (let d = 0; d <= giorniAvanti; d++) {
     const giornata = dataRoma(oggi.anno, oggi.mese, oggi.giorno + d, 12, 0); // mezzogiorno: evita salti d'ora
     const p = partiRoma(giornata);
     for (const [da, a] of orario.get(p.giornoSettimana) ?? []) {
@@ -125,15 +152,17 @@ export function proponiOrari(
         const fascia = { inizio, fine: new Date(inizio.getTime() + durataMin * MIN) };
         if (inizio < inizioRicerca) continue;
         if (occupato.some((o) => sovrapposte(o, fascia))) continue;
-        candidati.push(fascia);
+        if (!primo) {
+          primo = fascia;
+          giornoPrimo = d;
+        } else if (d !== giornoPrimo) {
+          return [primo, fascia]; // la prima fascia di un giorno diverso: basta così
+        } else if (!ripiego && inizio.getTime() >= primo.inizio.getTime() + 3 * 60 * MIN) {
+          ripiego = fascia;
+        }
       }
     }
   }
-  if (candidati.length === 0) return [];
-  const primo = candidati[0];
-  const giornoPrimo = partiRoma(primo.inizio).giorno;
-  const secondo =
-    candidati.find((c) => partiRoma(c.inizio).giorno !== giornoPrimo) ??
-    candidati.find((c) => c.inizio.getTime() >= primo.inizio.getTime() + 3 * 60 * MIN);
-  return secondo ? [primo, secondo] : [primo];
+  if (!primo) return [];
+  return ripiego ? [primo, ripiego] : [primo];
 }

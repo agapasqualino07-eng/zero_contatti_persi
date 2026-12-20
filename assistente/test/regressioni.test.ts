@@ -44,7 +44,7 @@ test("chi ha già una visita e richiama premendo 1: solo avviso al venditore", a
   for (const m of ["la renegade", "no", "no", "Luca", "2"]) await scrivi(m);
   registro.svuota();
   await assistente.chiamataPersa(CLIENTE, true);
-  assert.equal(assistente.conversazioni.get(CLIENTE)?.fase, "confermato");
+  assert.equal(assistente.conversazione(CLIENTE)?.fase, "confermato");
   const soloAvvisi = registro.uscite.every((u) => u.tipo === "avviso");
   assert.ok(soloAvvisi);
   await avanti(30);
@@ -57,9 +57,9 @@ test("permuta: una frase qualsiasi non è un'auto", async () => {
   const { assistente, scrivi } = prepara();
   await scrivi("la renegade");
   assert.match(await scrivi("Devo pensarci un attimo"), /sì o no/);
-  assert.equal(assistente.conversazioni.get(CLIENTE)?.permuta, undefined);
+  assert.equal(assistente.conversazione(CLIENTE)?.permuta, undefined);
   assert.match(await scrivi("ho una opel corsa"), /finanziamento/);
-  assert.equal(assistente.conversazioni.get(CLIENTE)?.permutaDettagli, "ho una opel corsa");
+  assert.equal(assistente.conversazione(CLIENTE)?.permutaDettagli, "ho una opel corsa");
 });
 
 test("orari: 'giorni' non è giovedì, 'tutti i giorni' è tutta la settimana", () => {
@@ -146,7 +146,7 @@ test("dopo il tasto 1, un saluto non conta come errore", async () => {
   await assistente.chiamataPersa(CLIENTE, true);
   assert.match(await scrivi("Buongiorno"), /Quale auto/);
   assert.match(await scrivi("Salve, sono interessato"), /Non trovo/);
-  assert.notEqual(assistente.conversazioni.get(CLIENTE)?.fase, "venditore");
+  assert.notEqual(assistente.conversazione(CLIENTE)?.fase, "venditore");
 });
 
 // ---------- Secondo giro di revisione ----------
@@ -186,4 +186,13 @@ test("follow-up in fase visita senza orari liberi: passaggio al venditore, non u
   assert.equal(testi.length, 1);
   assert.ok(testi[0].tipo === "testo" && !/Le riscrivo/.test(testi[0].testo) && /il venditore la contatta/.test(testi[0].testo));
   assert.equal(assistente.eventi.filter((e) => e.tipo === "follow_up").length, 0);
+});
+
+test("stesso cliente con il numero scritto in modi diversi: una sola conversazione", async () => {
+  const { assistente, registro } = prepara();
+  await assistente.chiamataPersa("+39 000 1234567", true);
+  await assistente.messaggioCliente("390001234567", "la renegade");
+  assert.equal(assistente.conversazioni.size, 1);
+  assert.equal(assistente.eventi.filter((e) => e.tipo === "consenso").length, 1);
+  assert.ok(registro.uscite.some((u) => u.tipo === "testo" && /Renegade/.test(u.testo)));
 });

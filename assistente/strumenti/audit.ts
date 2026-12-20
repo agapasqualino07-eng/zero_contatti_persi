@@ -34,13 +34,12 @@ await esegui(async () => {
   const conc = leggiConcessionaria(a.concessionaria);
   let contatti: Contatto[] = [];
   const fonti: string[] = [];
-  let ricontattoVerificabile = false;
   if (a.chiamate) {
     const { contatti: c, avvisi } = leggiRegistroCsv(readFileSync(a.chiamate, "utf8"));
     for (const x of avvisi) console.warn(`! ${x}`);
     contatti.push(...c);
-    ricontattoVerificabile = c.some((x) => x.direzione === "uscita");
-    fonti.push(`Registro delle chiamate della concessionaria (${c.length} righe lette${ricontattoVerificabile ? ", con le chiamate in uscita" : ", senza le chiamate in uscita"}).`);
+    const conUscite = c.some((x) => x.direzione === "uscita");
+    fonti.push(`Registro delle chiamate della concessionaria (${c.length} righe lette${conUscite ? ", con le chiamate in uscita" : ", senza le chiamate in uscita"}).`);
   }
   if (a.eventi) {
     const avvisiEventi: string[] = [];
@@ -60,15 +59,11 @@ await esegui(async () => {
     presentazionePct: numeroOpzione(a.presentazione, "presentazione") ?? IPOTESI_PREDEFINITE.presentazionePct,
     acquistoPct: numeroOpzione(a.acquisto, "acquisto") ?? IPOTESI_PREDEFINITE.acquistoPct,
   };
-  for (const [k, v] of Object.entries(ipotesi)) {
-    if (k.endsWith("Pct") && typeof v === "number" && v > 100) throw new Error(`Le percentuali vanno da 0 a 100 (${k} = ${v}).`);
-  }
   const r = calcolaAudit(contatti, {
     dal: dataRoma(+d[1], +d[2], +d[3], 12, 0),
     giorni: numeroOpzione(a.giorni, "giorni") ?? 14, // calcolaAudit accetta solo interi da 1 a 90
     orariApertura: conc.orariApertura,
     ipotesi,
-    ricontattoVerificabile,
   });
   const uscita = a.uscita ?? `audit-${a.dal}.html`;
   const json = uscita.replace(/\.html$/, "") + ".json";

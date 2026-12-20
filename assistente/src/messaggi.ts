@@ -8,7 +8,7 @@ import { formatEuro, formatKm } from "./testo.ts";
 
 const COMANDI = "Scriva PERSONA per parlare con un venditore, STOP per non ricevere altri messaggi.";
 
-export const TEMPLATE: Record<NomeTemplate, string> = {
+const TEMPLATE: Record<NomeTemplate, string> = {
   // {{1}} = nome concessionaria
   primo_contatto:
     "Buongiorno, sono l'assistente virtuale di {{1}}, un sistema di intelligenza artificiale. Ha chiamato poco fa e ha chiesto di essere ricontattato qui. Quale auto le interessa? Mi scriva marca e modello.\n\n" + COMANDI,

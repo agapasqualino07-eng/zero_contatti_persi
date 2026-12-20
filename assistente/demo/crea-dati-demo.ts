@@ -7,11 +7,14 @@ import { fileURLToPath } from "node:url";
 import { Assistente } from "../src/assistente.ts";
 import { aggiungiEvento } from "../src/archivio.ts";
 import { leggiListino } from "../src/listino.ts";
+import { leggiConcessionaria } from "../src/config.ts";
 import { testoTemplate } from "../src/messaggi.ts";
 import { Registro, agendaFinta, avvisiFinti, whatsappFinto } from "../src/porte.ts";
-import { dataRoma, partiRoma } from "../src/tempo.ts";
+import { aperto, dataRoma, leggiOrari, partiRoma } from "../src/tempo.ts";
 
 const qui = (f: string) => fileURLToPath(new URL(f, import.meta.url));
+const concessionaria = leggiConcessionaria(qui("./concessionaria-demo.json"));
+const orarioApertura = leggiOrari(concessionaria.orariApertura ?? "")!;
 
 // Numeri casuali ripetibili
 let seme = 20270111;
@@ -25,7 +28,6 @@ const fmt = (d: Date) => {
   const p = partiRoma(d);
   return `${String(p.giorno).padStart(2, "0")}/${String(p.mese).padStart(2, "0")}/${p.anno};${String(p.ora).padStart(2, "0")}:${String(p.minuto).padStart(2, "0")}`;
 };
-const apertoDemo = (g: number, ora: number) => (g >= 1 && g <= 5 && ((ora >= 9 && ora < 13) || (ora >= 15.5 && ora < 19.5))) || (g === 6 && ora >= 9 && ora < 13);
 for (let giorno = 0; giorno < 16; giorno++) {
   const base = partiRoma(dataRoma(2027, 1, 11 + giorno, 12, 0));
   const g = base.giornoSettimana;
@@ -34,8 +36,7 @@ for (let giorno = 0; giorno < 16; giorno++) {
     // più chiamate nelle ore di punta, alcune la sera e la mattina presto
     const ora = caso() < 0.18 ? (caso() < 0.5 ? intero(7, 8) + caso() : intero(19, 22) + caso()) : intero(9, 18) + caso();
     const quando = dataRoma(base.anno, base.mese, base.giorno, Math.floor(ora), Math.floor((ora % 1) * 60));
-    const aperto = apertoDemo(g, ora);
-    const persa = !aperto || caso() < (ora >= 12 && ora < 13 ? 0.35 : 0.2);
+    const persa = !aperto(orarioApertura, quando) || caso() < (ora >= 12 && ora < 13 ? 0.35 : 0.2);
     const tel = caso() < 0.04 ? "Anonimo" : numero();
     righe.push(`${fmt(quando)};${tel};entrata;${persa ? "persa" : "risposta"};chiamata`);
     if (persa && tel !== "Anonimo") {
@@ -66,7 +67,7 @@ rmSync(fileEventi, { force: true });
 let orologio = dataRoma(2027, 2, 1, 8, 0);
 const registro = new Registro();
 const assistente = new Assistente({
-  concessionaria: { nome: "Auto Demo Catania", indirizzo: "Via dell'Esempio 1, Catania", durataVisitaMin: 45 },
+  concessionaria,
   listino: await leggiListino(percorsoListino),
   whatsapp: whatsappFinto(registro, testoTemplate),
   agenda: agendaFinta(registro),

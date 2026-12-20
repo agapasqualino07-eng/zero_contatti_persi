@@ -1,12 +1,19 @@
 // Pulizia del testo e riconoscimento di risposte semplici (sì, no, numeri).
 
+export function senzaAccenti(s: string): string {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
 export function normalizza(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+  return senzaAccenti(s).replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** Stesso numero scritto in modi diversi ("+39 333 1234567", "0039 333-1234567", "3331234567") -> "3331234567". */
+export function normalizzaNumero(s: string): string {
+  let d = s.replace(/\D/g, "");
+  if (d.startsWith("0039")) d = d.slice(4);
+  else if (d.startsWith("39") && d.length >= 11) d = d.slice(2);
+  return d.length >= 6 ? d : "";
 }
 
 export function parole(s: string): string[] {

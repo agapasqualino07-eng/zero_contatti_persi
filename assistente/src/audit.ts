@@ -6,10 +6,9 @@
 //
 // Il risultato è un report da portare in sede e un riepilogo (JSON) che il report mensile usa come "prima".
 import type { Concessionaria, Evento } from "./tipi.ts";
-import { dataRoma, leggiOrari, partiRoma, type OrarioSettimanale } from "./tempo.ts";
-import { normalizza } from "./testo.ts";
+import { aperto, dataBreve, dataIso, dataRoma, isoInItaliano, leggiOrari, partiRoma } from "./tempo.ts";
+import { formatEuro, normalizza, normalizzaNumero } from "./testo.ts";
 import { durata, esc, grafico, n, pagina, pct, riquadri, tabella } from "./documento.ts";
-import { formatEuro } from "./testo.ts";
 
 export type Contatto = {
   quando: Date;
@@ -21,13 +20,6 @@ export type Contatto = {
 };
 
 // ---------- Lettura del registro CSV ----------
-
-export function normalizzaNumero(s: string): string {
-  let d = s.replace(/\D/g, "");
-  if (d.startsWith("0039")) d = d.slice(4);
-  else if (d.startsWith("39") && d.length >= 11) d = d.slice(2);
-  return d.length >= 6 ? d : "";
-}
 
 function dividiRiga(riga: string, sep: string): string[] {
   const out: string[] = [];
@@ -112,9 +104,13 @@ export function leggiRegistroCsv(testo: string): { contatti: Contatto[]; avvisi:
  */
 export function unisciFonti(registro: Contatto[], deviate: Contatto[]): Contatto[] {
   const FINESTRA = 3 * 60_000;
-  const extra = deviate.filter((d) => !registro.some((r) =>
-    r.canale === "chiamata" && r.direzione === "entrata" && !r.risposta && r.numero === d.numero &&
-    Math.abs(r.quando.getTime() - d.quando.getTime()) <= FINESTRA));
+  const perseNelRegistro = new Map<string, number[]>();
+  for (const r of registro) {
+    if (r.canale !== "chiamata" || r.direzione !== "entrata" || r.risposta) continue;
+    perseNelRegistro.set(r.numero, [...(perseNelRegistro.get(r.numero) ?? []), r.quando.getTime()]);
+  }
+  const extra = deviate.filter((d) =>
+    !(perseNelRegistro.get(d.numero) ?? []).some((t) => Math.abs(t - d.quando.getTime()) <= FINESTRA));
   return [...registro, ...extra].sort((a, b) => a.quando.getTime() - b.quando.getTime());
 }
 
@@ -157,16 +153,10 @@ export type RisultatoAudit = {
   stima: { contattiPersiMese: number; autoMese: number; margineMese: number; ipotesi: Ipotesi };
 };
 
-export const FASCE: Array<[number, number, string]> = [
+const FASCE: Array<[number, number, string]> = [
   [0, 9, "0-9"], [9, 13, "9-13"], [13, 15, "13-15"], [15, 19, "15-19"], [19, 21, "19-21"], [21, 24, "21-24"],
 ];
 const GIORNI_BREVI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
-
-function aperto(orario: OrarioSettimanale, d: Date) {
-  const p = partiRoma(d);
-  const m = p.ora * 60 + p.minuto;
-  return (orario.get(p.giornoSettimana) ?? []).some(([a, b]) => m >= a && m < b);
-}
 
 function mediana(xs: number[]): number | undefined {
   if (xs.length === 0) return undefined;
@@ -178,14 +168,16 @@ function mediana(xs: number[]): number | undefined {
 /**
  * Per ogni numero rimasto senza risposta, quanto tempo è passato prima di riparlarci
  * (chiamata o messaggio in uscita, oppure una sua nuova chiamata con risposta).
+ * `perNumero` raggruppa i contatti per numero, in ordine di tempo. Restituisce anche i numeri mai ricontattati.
  */
-function calcolaRicontatto(primi: Map<string, Date>, tutti: Contatto[], verificabile: boolean): Ricontatto {
+function calcolaRicontatto(primi: Map<string, Date>, perNumero: Map<string, Contatto[]>, verificabile: boolean) {
   const r: Ricontatto = { entro10min: 0, entro1ora: 0, oltre1ora: 0, mai: 0, nonVerificabile: !verificabile };
+  const maiRicontattati: string[] = [];
   const tempi: number[] = [];
   for (const [numero, t0] of primi) {
-    const dopo = tutti.find((c) => c.numero === numero && c.quando > t0 &&
+    const dopo = (perNumero.get(numero) ?? []).find((c) => c.quando > t0 &&
       (c.direzione === "uscita" || (c.canale === "chiamata" && c.risposta)));
-    if (!dopo) { r.mai++; continue; }
+    if (!dopo) { r.mai++; maiRicontattati.push(numero); continue; }
     const sec = (dopo.quando.getTime() - t0.getTime()) / 1000;
     tempi.push(sec);
     if (sec <= 600) r.entro10min++;
@@ -193,22 +185,26 @@ function calcolaRicontatto(primi: Map<string, Date>, tutti: Contatto[], verifica
     else r.oltre1ora++;
   }
   r.medianaSec = mediana(tempi);
-  return r;
+  return { r, maiRicontattati };
 }
 
 export function calcolaAudit(
   contatti: Contatto[],
-  opz: { dal: Date; giorni: number; orariApertura?: string; ipotesi?: Ipotesi; ricontattoVerificabile?: boolean },
+  opz: { dal: Date; giorni: number; orariApertura?: string; ipotesi?: Ipotesi },
 ): RisultatoAudit {
   if (!Number.isInteger(opz.giorni) || opz.giorni < 1 || opz.giorni > 90) throw new Error("La durata dell'audit va da 1 a 90 giorni interi.");
   const ipotesi = opz.ipotesi ?? IPOTESI_PREDEFINITE;
+  for (const [nome, v] of Object.entries({ appuntamento: ipotesi.appuntamentoPct, presentazione: ipotesi.presentazionePct, acquisto: ipotesi.acquistoPct })) {
+    if (!(v >= 0 && v <= 100)) throw new Error(`La percentuale «${nome}» va da 0 a 100, non ${v}.`);
+  }
   const p0 = partiRoma(opz.dal);
   const inizio = dataRoma(p0.anno, p0.mese, p0.giorno, 0, 0);
   const fine = dataRoma(p0.anno, p0.mese, p0.giorno + opz.giorni, 0, 0);
   const nel = contatti.filter((c) => c.quando >= inizio && c.quando < fine);
   // Il registro può avere uscite anche dopo la fine del periodo: contano come ricontatto.
-  const tutti = contatti.filter((c) => c.quando >= inizio);
-  const verificabile = opz.ricontattoVerificabile ?? contatti.some((c) => c.direzione === "uscita");
+  const perNumero = new Map<string, Contatto[]>();
+  for (const c of contatti) if (c.quando >= inizio && c.numero) perNumero.set(c.numero, [...(perNumero.get(c.numero) ?? []), c]);
+  const verificabile = contatti.some((c) => c.direzione === "uscita");
   // Per WhatsApp le risposte si vedono solo se il registro contiene i messaggi in uscita.
   const waVerificabile = contatti.some((c) => c.canale === "whatsapp" && c.direzione === "uscita");
 
@@ -229,39 +225,38 @@ export function calcolaAudit(
   const orario = opz.orariApertura ? leggiOrari(opz.orariApertura) : undefined;
 
   const persePerGiorno: RisultatoAudit["persePerGiorno"] = [];
+  const indiceGiorno = new Map<string, number>();
   for (let g = 0; g < opz.giorni; g++) {
-    const da = dataRoma(p0.anno, p0.mese, p0.giorno + g, 0, 0);
-    const a = dataRoma(p0.anno, p0.mese, p0.giorno + g + 1, 0, 0);
-    const p = partiRoma(da);
-    persePerGiorno.push({ giorno: `${GIORNI_BREVI[(p.giornoSettimana + 6) % 7]} ${p.giorno}`, valore: perse.filter((c) => c.quando >= da && c.quando < a).length });
+    const giorno = dataRoma(p0.anno, p0.mese, p0.giorno + g, 12, 0);
+    const p = partiRoma(giorno);
+    indiceGiorno.set(dataIso(giorno), g);
+    persePerGiorno.push({ giorno: `${GIORNI_BREVI[(p.giornoSettimana + 6) % 7]} ${p.giorno}`, valore: 0 });
   }
   const persePerGiornoSettimana = [0, 0, 0, 0, 0, 0, 0];
   const persePerFascia = FASCE.map(() => 0);
   for (const c of perse) {
     const p = partiRoma(c.quando);
+    persePerGiorno[indiceGiorno.get(dataIso(c.quando))!].valore++;
     persePerGiornoSettimana[(p.giornoSettimana + 6) % 7]++;
     const i = FASCE.findIndex(([a, b]) => p.ora >= a && p.ora < b);
     persePerFascia[i]++;
   }
 
-  const ricontattoChiamate = calcolaRicontatto(primePerse, tutti, verificabile);
-  const ricontattoWhatsapp = calcolaRicontatto(primiWa, tutti, waVerificabile);
+  const { r: ricontattoChiamate, maiRicontattati } = calcolaRicontatto(primePerse, perNumero, verificabile);
+  const { r: ricontattoWhatsapp } = calcolaRicontatto(primiWa, perNumero, waVerificabile);
   // Stima prudente: solo i clienti mai ricontattati (se il dato non c'è, tutti i numeri persi al telefono).
   // I messaggi WhatsApp entrano nella stima solo se si vedono anche le risposte.
   const daRecuperare = (verificabile ? ricontattoChiamate.mai : primePerse.size) + (waVerificabile ? ricontattoWhatsapp.mai : 0);
   const contattiPersiMese = (daRecuperare * 30) / opz.giorni;
   const autoMese = contattiPersiMese * (ipotesi.appuntamentoPct / 100) * (ipotesi.presentazionePct / 100) * (ipotesi.acquistoPct / 100);
 
-  const fmt = (d: Date) => {
-    const p = partiRoma(d);
-    return `${String(p.giorno).padStart(2, "0")}/${String(p.mese).padStart(2, "0")} ${p.ora}:${String(p.minuto).padStart(2, "0")}`;
-  };
-  const numeriDaRichiamare = [...primePerse.entries()]
-    .filter(([numero, t0]) => !tutti.some((c) => c.numero === numero && c.quando > t0 && (c.direzione === "uscita" || (c.canale === "chiamata" && c.risposta))))
-    .map(([numero, t0]) => ({ numero, primaChiamata: fmt(t0), tentativi: tentativi.get(numero) ?? 1 }));
+  // Senza chiamate in uscita non si sa chi è stato richiamato: l'elenco resta vuoto.
+  const numeriDaRichiamare = verificabile
+    ? maiRicontattati.map((numero) => ({ numero, primaChiamata: dataBreve(primePerse.get(numero)!), tentativi: tentativi.get(numero) ?? 1 }))
+    : [];
 
   return {
-    dal: `${p0.anno}-${String(p0.mese).padStart(2, "0")}-${String(p0.giorno).padStart(2, "0")}`,
+    dal: dataIso(opz.dal),
     giorni: opz.giorni,
     chiamateEntrata: entrata.length,
     chiamateRisposte: entrata.length - perse.length,
@@ -305,11 +300,9 @@ function sezioneRicontatto(r: Ricontatto, totale: number, cosa: string) {
 
 export function auditHtml(r: RisultatoAudit, conc: Concessionaria, opz: { conElenco?: boolean; fonti: string[] }) {
   const [a, m, g] = r.dal.split("-").map(Number);
-  const fineP = partiRoma(dataRoma(a, m, g + r.giorni - 1, 12, 0));
-  const periodo = `dal ${g}/${m}/${a} al ${fineP.giorno}/${fineP.mese}/${fineP.anno} (${r.giorni} giorni)`;
+  const periodo = `dal ${isoInItaliano(r.dal)} al ${isoInItaliano(dataIso(dataRoma(a, m, g + r.giorni - 1, 12, 0)))} (${r.giorni} giorni)`;
   const s = r.stima;
   const ip = s.ipotesi;
-  if (!Number.isInteger(r.giorni) || r.giorni < 1) throw new Error("La durata dell'audit deve essere di almeno 1 giorno.");
   const corpo = `
 ${riquadri([
   { valore: n(r.chiamateEntrata), etichetta: "Chiamate ricevute" },

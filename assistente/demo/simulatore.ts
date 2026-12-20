@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Assistente } from "../src/assistente.ts";
 import { aggiungiEvento } from "../src/archivio.ts";
 import { leggiListino } from "../src/listino.ts";
+import { leggiConcessionaria } from "../src/config.ts";
 import { testoTemplate } from "../src/messaggi.ts";
 import { Registro, agendaFinta, avvisiFinti, whatsappFinto, type Uscita } from "../src/porte.ts";
 import { reportInTesto, reportMensile } from "../src/report.ts";
@@ -30,7 +31,7 @@ registro.ascoltatore = (u: Uscita) => {
 };
 
 const assistente = new Assistente({
-  concessionaria: { nome: "Auto Demo Catania", indirizzo: "Via dell'Esempio 1, Catania", durataVisitaMin: 45 },
+  concessionaria: leggiConcessionaria(fileURLToPath(new URL("./concessionaria-demo.json", import.meta.url))),
   listino,
   whatsapp: whatsappFinto(registro, testoTemplate),
   agenda: agendaFinta(registro),

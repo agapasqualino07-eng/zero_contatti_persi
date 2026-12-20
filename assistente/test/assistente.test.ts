@@ -33,7 +33,7 @@ test("percorso completo: chiamata, auto, permuta, finanziamento, nome, visita", 
   assert.match(avviso.testo, /Finanziamento: no/);
   assert.match(avviso.testo, /Visita: martedì 22 dicembre alle 9:00/);
   assert.ok(uscite.some((u) => u.tipo === "testo" && /Fatto: la aspettiamo martedì 22 dicembre alle 9:00[\s\S]*promemoria/.test(u.testo)));
-  assert.equal(assistente.conversazioni.get(CLIENTE)?.fase, "confermato");
+  assert.equal(assistente.conversazione(CLIENTE)?.fase, "confermato");
 });
 
 test("chi non preme 1 non riceve messaggi: solo avviso al venditore", async () => {
@@ -67,7 +67,7 @@ test("PERSONA: passa al venditore con riepilogo e il bot tace", async () => {
   assert.equal(await scrivi("allora?"), "");
   await avanti(24 * 5);
   assert.equal(testiAlCliente(registro), 0);
-  assert.equal(assistente.conversazioni.get(CLIENTE)?.fase, "venditore");
+  assert.equal(assistente.conversazione(CLIENTE)?.fase, "venditore");
 });
 
 test("prezzo mancante: nessun numero inventato", async () => {
@@ -91,7 +91,7 @@ test("auto sconosciuta due volte: passa al venditore", async () => {
   assert.match(await scrivi("buonasera"), /Quale auto le interessa/); // primo messaggio: nessun errore contato
   assert.match(await scrivi("una lamborghini"), /Non trovo questa auto/);
   assert.match(await scrivi("una ferrari allora"), /passarla a un venditore/);
-  assert.equal(assistente.conversazioni.get(CLIENTE)?.fase, "venditore");
+  assert.equal(assistente.conversazione(CLIENTE)?.fase, "venditore");
 });
 
 test("messaggi fuori tema, insulti o in altre lingue finiscono al venditore", async () => {
@@ -99,7 +99,7 @@ test("messaggi fuori tema, insulti o in altre lingue finiscono al venditore", as
     const { assistente, scrivi } = prepara();
     await scrivi("buongiorno");
     for (const f of frasi) await scrivi(f);
-    assert.equal(assistente.conversazioni.get(CLIENTE)?.fase, "venditore");
+    assert.equal(assistente.conversazione(CLIENTE)?.fase, "venditore");
   }
 });
 
@@ -115,7 +115,7 @@ test("domanda sul prezzo a metà percorso: risponde e ripete la domanda, senza c
   await scrivi("la renegade");
   const r = await scrivi("quanto costa?");
   assert.match(r, /17\.800\s€[\s\S]*permuta/);
-  assert.equal(assistente.conversazioni.get(CLIENTE)?.tentativiFalliti, 0);
+  assert.equal(assistente.conversazione(CLIENTE)?.tentativiFalliti, 0);
   assert.match(await scrivi("dove siete?"), /Via Prova 1[\s\S]*permuta/);
 });
 
