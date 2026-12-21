@@ -3,7 +3,7 @@ import { Icon } from "./icons";
 type Msg = { from: "bot" | "client"; text: string; time: string };
 
 const messages: Msg[] = [
-  { from: "bot", time: "21:05", text: "Buongiorno, sono l'assistente AI di Concessionaria Esempio: ci ha chiamato poco fa. Per quale auto ci ha contattato? Per parlare con una persona scriva PERSONA, per non ricevere messaggi scriva STOP." },
+  { from: "bot", time: "21:05", text: "Buonasera, sono l'assistente AI di Concessionaria Esempio: ci ha chiamato poco fa. Per quale auto ci ha contattato? Per parlare con una persona scriva PERSONA, per non ricevere messaggi scriva STOP." },
   { from: "client", time: "21:06", text: "Per la Golf vista su Subito" },
   { from: "bot", time: "21:06", text: "Ha un'auto da dare in permuta?" },
   { from: "client", time: "21:07", text: "Sì, una Punto del 2014" },

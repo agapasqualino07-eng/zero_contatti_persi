@@ -3,13 +3,15 @@ import { ChatMock } from "./chat-mock";
 import { Icon, type IconName } from "./icons";
 import { offer } from "@/lib/site-config";
 
-const chips: { icon: IconName; text: string }[] = [
-  { icon: "chart", text: `Audit gratuito di ${offer.auditDays} giorni` },
-  { icon: "euro", text: "Setup a 0 € a gennaio" },
-  { icon: "shield", text: "Esclusiva di zona" },
-];
+const promoMonthShort = offer.promoMonth.split(" ")[0];
 
-export function Hero() {
+export function Hero({ promoActive }: { promoActive: boolean }) {
+  // Il richiamo alla promo esce di scena da solo quando la promo scade.
+  const chips: { icon: IconName; text: string }[] = [
+    { icon: "chart", text: `Audit gratuito di ${offer.auditDays} giorni` },
+    ...(promoActive ? [{ icon: "euro" as const, text: `Setup a 0 € a ${promoMonthShort}` }] : []),
+    { icon: "shield", text: "Esclusiva di zona" },
+  ];
   return (
     <section className="relative overflow-hidden bg-ink text-paper">
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-32 h-[34rem] w-[34rem] rounded-full bg-ok/30 blur-3xl" />

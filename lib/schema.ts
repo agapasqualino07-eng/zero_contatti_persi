@@ -1,10 +1,11 @@
-import { faqs } from "./faq-data";
+import type { FaqItem } from "./faq-data";
 import { siteConfig, siteUrl } from "./site-config";
 
 export function jsonLdProps(data: unknown) {
   return {
     type: "application/ld+json" as const,
     dangerouslySetInnerHTML: {
+      // "<" va neutralizzato: un "</script>" nei testi chiuderebbe il tag.
       __html: JSON.stringify(data).replace(/</g, "\\u003c"),
     },
   };
@@ -26,7 +27,7 @@ export function buildServiceJsonLd() {
   };
 }
 
-export function buildFaqJsonLd() {
+export function buildFaqJsonLd(faqs: FaqItem[]) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",

@@ -2,7 +2,7 @@ import { CtaLink } from "./cta-link";
 import { Section, SectionHeading } from "./section";
 import { formatEuro, offer } from "@/lib/site-config";
 
-export function Pricing() {
+export function Pricing({ promoActive }: { promoActive: boolean }) {
   const monthsPerCar = (offer.exampleMargin / offer.monthlyPrice).toFixed(1).replace(".", ",");
   return (
     <Section id="prezzo" tone="dark">
@@ -10,8 +10,10 @@ export function Pricing() {
 
       <div className="mt-12 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="rounded-3xl bg-card p-7 text-ink shadow-lift sm:p-9">
-          <p className="inline-block rounded-full bg-amber px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-wider">Condizioni di gennaio 2027</p>
-          <div className="mt-6 flex flex-wrap items-baseline gap-x-3">
+          {promoActive && (
+            <p className="inline-block rounded-full bg-amber px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-wider">Condizioni di {offer.promoMonth}</p>
+          )}
+          <div className={`${promoActive ? "mt-6 " : ""}flex flex-wrap items-baseline gap-x-3`}>
             <p className="font-display text-7xl leading-none tracking-tight">{formatEuro(offer.monthlyPrice)}</p>
             <p className="text-xl text-muted">al mese</p>
           </div>
@@ -21,18 +23,24 @@ export function Pricing() {
                 <p className="font-semibold">Setup e configurazione</p>
                 <p className="text-sm text-muted">Listino, agenda, inoltro chiamate, template WhatsApp</p>
               </dt>
-              <dd className="text-right">
-                <span className="text-muted line-through">{formatEuro(offer.setupPrice)}</span>{" "}
-                <span className="font-display text-3xl text-ok">0 €</span>
-              </dd>
+              {promoActive ? (
+                <dd className="text-right">
+                  <span className="text-muted line-through">{formatEuro(offer.setupPrice)}</span>{" "}
+                  <span className="font-display text-3xl text-ok">0 €</span>
+                </dd>
+              ) : (
+                <dd className="font-display text-3xl">{formatEuro(offer.setupPrice)}</dd>
+              )}
             </div>
-            <div className="flex items-baseline justify-between gap-4 py-4">
-              <dt>
-                <p className="font-semibold">Primo mese</p>
-                <p className="text-sm text-muted">Il primo canone lo paghi il mese dopo l&apos;attivazione</p>
-              </dt>
-              <dd className="font-display text-3xl text-ok">gratis</dd>
-            </div>
+            {promoActive && (
+              <div className="flex items-baseline justify-between gap-4 py-4">
+                <dt>
+                  <p className="font-semibold">Primo mese</p>
+                  <p className="text-sm text-muted">Il primo canone lo paghi il mese dopo l&apos;attivazione</p>
+                </dt>
+                <dd className="font-display text-3xl text-ok">gratis</dd>
+              </div>
+            )}
             <div className="flex items-baseline justify-between gap-4 py-4">
               <dt>
                 <p className="font-semibold">Excel del parco auto</p>
@@ -49,7 +57,9 @@ export function Pricing() {
             </div>
           </dl>
           <p className="mt-3 text-sm text-muted">
-            Valgono se chiedi l&apos;audit entro il {offer.promoDeadline}, anche se firmi dopo quella data. Dal 1° febbraio il setup torna a {formatEuro(offer.setupPrice)}.
+            {promoActive
+              ? `Valgono se chiedi l'audit entro il ${offer.promoDeadline}, anche se firmi dopo quella data. Dal ${offer.promoResume} il setup torna a ${formatEuro(offer.setupPrice)}.`
+              : "Il setup lo paghi una volta sola, alla partenza del servizio. L'audit resta gratuito e senza obbligo."}
           </p>
           <div className="mt-8"><CtaLink className="w-full sm:w-auto" /></div>
         </div>

@@ -1,18 +1,19 @@
 "use client";
 
 import { useId, useState } from "react";
-import { estimate } from "@/lib/calc";
+import { estimate, LIMITS } from "@/lib/calc";
 import { CtaLink } from "./cta-link";
 
 const nf = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 });
 const eur = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" });
 
-function Field({ label, hint, value, onChange, suffix }: {
+function Field({ label, hint, value, onChange, suffix, max }: {
   label: string;
   hint?: string;
   value: string;
   onChange: (v: string) => void;
   suffix?: string;
+  max: number;
 }) {
   const id = useId();
   return (
@@ -24,6 +25,7 @@ function Field({ label, hint, value, onChange, suffix }: {
           type="number"
           inputMode="decimal"
           min={0}
+          max={max}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className="min-h-12 w-full rounded-xl bg-transparent px-4 tabular-nums text-lg outline-none"
@@ -56,15 +58,15 @@ export function Calculator({ monthlyFee }: { monthlyFee: number }) {
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <div className="space-y-5 rounded-3xl bg-card p-6 text-ink shadow-lift sm:p-8">
-        <Field label="Contatti al mese" hint="Telefono, WhatsApp, portali e sito, tutti insieme." value={contacts} onChange={setContacts} />
-        <Field label="Quanti restano senza risposta" hint="Se non lo sai, 30% è una stima prudente." value={missedPct} onChange={setMissedPct} suffix="%" />
-        <Field label="Margine medio per auto" value={margin} onChange={setMargin} suffix="€" />
+        <Field label="Contatti al mese" hint="Telefono, WhatsApp, portali e sito, tutti insieme." value={contacts} onChange={setContacts} max={LIMITS.contacts} />
+        <Field label="Quanti restano senza risposta" hint="Se non lo sai, 30% è una stima prudente." value={missedPct} onChange={setMissedPct} suffix="%" max={LIMITS.pct} />
+        <Field label="Margine medio per auto" value={margin} onChange={setMargin} suffix="€" max={LIMITS.margin} />
         <details className="rounded-xl border border-line px-4 py-3 text-sm">
           <summary className="cursor-pointer font-medium">Ipotesi usate nel calcolo</summary>
           <div className="mt-4 space-y-4">
-            <Field label="Contatti recuperati che fissano una visita" value={appt} onChange={setAppt} suffix="%" />
-            <Field label="Visite a cui il cliente si presenta" value={show} onChange={setShow} suffix="%" />
-            <Field label="Visite che finiscono in acquisto" value={buy} onChange={setBuy} suffix="%" />
+            <Field label="Contatti recuperati che fissano una visita" value={appt} onChange={setAppt} suffix="%" max={LIMITS.pct} />
+            <Field label="Visite a cui il cliente si presenta" value={show} onChange={setShow} suffix="%" max={LIMITS.pct} />
+            <Field label="Visite che finiscono in acquisto" value={buy} onChange={setBuy} suffix="%" max={LIMITS.pct} />
           </div>
         </details>
       </div>

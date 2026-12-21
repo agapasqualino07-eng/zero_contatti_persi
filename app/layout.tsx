@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Calistoga, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { siteConfig, siteUrl } from "@/lib/site-config";
+import { launchReady, offer, siteConfig, siteUrl } from "@/lib/site-config";
 
 const calistoga = Calistoga({ weight: "400", variable: "--font-calistoga", subsets: ["latin"], display: "swap" });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap" });
 
-const title = "Zero contatti persi: risposta in 2 minuti per concessionarie a Catania";
+const title = `${siteConfig.name}: risposta in ${offer.responseMinutes} minuti per concessionarie a Catania`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -23,7 +23,8 @@ export const metadata: Metadata = {
     description: siteConfig.description,
   },
   twitter: { card: "summary_large_image", title, description: siteConfig.description },
-  robots: { index: true, follow: true },
+  // Finché il numero WhatsApp non è impostato il sito è un'anteprima: non va indicizzato.
+  robots: { index: launchReady, follow: true },
 };
 
 export const viewport: Viewport = {

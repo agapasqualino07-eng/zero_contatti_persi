@@ -3,14 +3,15 @@ import { offer, whatsappConfigured } from "@/lib/site-config";
 
 const partnerMessage = "Buongiorno, siamo un'agenzia o un fornitore di concessionarie e vorremmo parlare di collaborazione su Zero contatti persi.";
 
-export function FinalCta() {
+export function FinalCta({ promoActive }: { promoActive: boolean }) {
   return (
     <section id="contatto" className="relative overflow-hidden bg-ink text-paper">
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-[28rem] w-[40rem] -translate-x-1/2 rounded-full bg-ok/25 blur-3xl" />
       <div className="relative mx-auto max-w-4xl px-5 py-24 text-center lg:py-32">
         <h2 className="font-display text-4xl leading-[1.05] tracking-tight text-balance sm:text-6xl">Scopri quanti clienti perdi. Gratis.</h2>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-paper/75">
-          {offer.auditDays} giorni di audit, un report in sede e nessun obbligo. Con la richiesta ricevi in regalo l&apos;Excel per il parco auto. Se lo chiedi entro il {offer.promoDeadline}, tieni il setup a 0 € e primo mese gratis.
+          {offer.auditDays} giorni di audit, un report in sede e nessun obbligo. Con la richiesta ricevi in regalo l&apos;Excel per il parco auto.
+          {promoActive && ` Se lo chiedi entro il ${offer.promoDeadline}, tieni il setup a 0 € e primo mese gratis.`}
         </p>
         <div className="mt-9 flex justify-center"><CtaLink variant="bright" /></div>
         {!whatsappConfigured && (

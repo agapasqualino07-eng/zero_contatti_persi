@@ -15,32 +15,40 @@ import { Faq } from "@/components/faq";
 import { FinalCta } from "@/components/final-cta";
 import { Footer } from "@/components/footer";
 import { StickyCta } from "@/components/sticky-cta";
+import { getFaqs } from "@/lib/faq-data";
 import { buildFaqJsonLd, buildServiceJsonLd, jsonLdProps } from "@/lib/schema";
+import { isPromoActive } from "@/lib/site-config";
+
+// La pagina è statica ma si rigenera ogni ora: così la promo sparisce da sola
+// alla scadenza, senza bisogno di un nuovo deploy.
+export const revalidate = 3600;
 
 export default function Home() {
+  const promoActive = isPromoActive();
+  const faqs = getFaqs(promoActive);
   return (
     <>
-      <PromoBar />
+      {promoActive && <PromoBar />}
       <Header />
       <main id="contenuto">
-        <Hero />
+        <Hero promoActive={promoActive} />
         <ValueStrip />
         <Problem />
         <CalculatorSection />
         <Flow />
         <Stack />
-        <Pricing />
+        <Pricing promoActive={promoActive} />
         <Guarantees />
-        <Doubts />
+        <Doubts promoActive={promoActive} />
         <Fit />
         <Comparison />
-        <Faq />
-        <FinalCta />
+        <Faq faqs={faqs} />
+        <FinalCta promoActive={promoActive} />
       </main>
       <Footer />
       <StickyCta />
       <script {...jsonLdProps(buildServiceJsonLd())} />
-      <script {...jsonLdProps(buildFaqJsonLd())} />
+      <script {...jsonLdProps(buildFaqJsonLd(faqs))} />
     </>
   );
 }

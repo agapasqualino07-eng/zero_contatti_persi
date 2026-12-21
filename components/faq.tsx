@@ -1,7 +1,7 @@
 import { Section, SectionHeading } from "./section";
-import { faqs } from "@/lib/faq-data";
+import type { FaqItem } from "@/lib/faq-data";
 
-export function Faq() {
+export function Faq({ faqs }: { faqs: FaqItem[] }) {
   return (
     <Section id="domande">
       <SectionHeading eyebrow="Domande" title="Le domande che ci fanno in sede." />
